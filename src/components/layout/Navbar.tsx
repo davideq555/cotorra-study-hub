@@ -14,13 +14,12 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ThemeToggle } from "./ThemeToggle";
 import { useAuth } from "@/lib/auth/AuthContext";
+import logotipo from "@/assets/logotipo.png.asset.json";
 
 function CotorraLogo() {
   return (
     <Link to="/" className="flex items-center gap-2">
-      <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground font-bold">
-        C
-      </span>
+      <img src={logotipo.url} alt="Cotorra" className="h-9 w-9 object-contain" />
       <span className="font-display text-lg font-semibold tracking-tight">
         Cotorra
       </span>
