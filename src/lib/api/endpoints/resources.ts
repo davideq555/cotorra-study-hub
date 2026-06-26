@@ -1,0 +1,73 @@
+import { apiFetch, delay, USE_MOCKS } from "../client";
+import { mockResources } from "../mocks";
+import type { Paginated, Resource, ResourceFilters } from "../types";
+
+function applyFilters(list: Resource[], f: ResourceFilters): Resource[] {
+  let out = list.slice();
+  if (f.q) {
+    const q = f.q.toLowerCase();
+    out = out.filter(
+      (r) =>
+        r.title.toLowerCase().includes(q) ||
+        r.subject.toLowerCase().includes(q) ||
+        r.author.fullName.toLowerCase().includes(q),
+    );
+  }
+  if (f.type) out = out.filter((r) => r.type === f.type);
+  if (f.career) out = out.filter((r) => r.career === f.career);
+  if (f.subject) out = out.filter((r) => r.subject === f.subject);
+  if (f.year) out = out.filter((r) => r.year === f.year);
+  switch (f.sort) {
+    case "popular":
+      out.sort((a, b) => b.likes - a.likes);
+      break;
+    case "downloads":
+      out.sort((a, b) => b.downloads - a.downloads);
+      break;
+    default:
+      out.sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      );
+  }
+  return out;
+}
+
+export const resources = {
+  async list(filters: ResourceFilters = {}): Promise<Paginated<Resource>> {
+    if (USE_MOCKS) {
+      await delay(200);
+      const filtered = applyFilters(mockResources, filters);
+      const page = filters.page ?? 1;
+      const pageSize = filters.pageSize ?? 12;
+      const start = (page - 1) * pageSize;
+      return {
+        items: filtered.slice(start, start + pageSize),
+        total: filtered.length,
+        page,
+        pageSize,
+      };
+    }
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== "") params.set(k, String(v));
+    });
+    return apiFetch<Paginated<Resource>>(`/resources?${params.toString()}`);
+  },
+
+  async get(id: string): Promise<Resource | undefined> {
+    if (USE_MOCKS) {
+      await delay(120);
+      return mockResources.find((r) => r.id === id);
+    }
+    return apiFetch<Resource>(`/resources/${id}`);
+  },
+
+  async byUser(username: string): Promise<Resource[]> {
+    if (USE_MOCKS) {
+      await delay(150);
+      return mockResources.filter((r) => r.author.username === username);
+    }
+    return apiFetch<Resource[]>(`/users/${username}/resources`);
+  },
+};
