@@ -23,7 +23,7 @@ const searchSchema = z.object({
   year: z.coerce.number().optional(),
 });
 
-export const Route = createFileRoute("/recursos")({
+export const Route = createFileRoute("/recursos/")({
   validateSearch: (s) => searchSchema.parse(s),
   head: () => ({
     meta: [
