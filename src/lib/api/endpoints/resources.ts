@@ -14,6 +14,7 @@ function applyFilters(list: Resource[], f: ResourceFilters): Resource[] {
     );
   }
   if (f.type) out = out.filter((r) => r.type === f.type);
+  if (f.format) out = out.filter((r) => r.format === f.format);
   if (f.career) out = out.filter((r) => r.career === f.career);
   if (f.subject) out = out.filter((r) => r.subject === f.subject);
   if (f.year) out = out.filter((r) => r.year === f.year);
