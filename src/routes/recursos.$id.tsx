@@ -99,11 +99,11 @@ function ResourceDetailPage() {
           </div>
 
           <FormatViewer resource={resource} />
-
-          <ResourceInteractions resourceId={resource.id} />
         </div>
 
         <aside className="space-y-4">
+          <ResourceInteractions resourceId={resource.id} />
+
           <Card className="p-5">
             <h2 className="font-display text-sm font-semibold uppercase tracking-wide text-muted-foreground">
               Información
