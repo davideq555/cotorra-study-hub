@@ -15,6 +15,7 @@ import { ThemeProvider } from "../lib/theme/ThemeProvider";
 import { AuthProvider } from "../lib/auth/AuthContext";
 import { Navbar } from "../components/layout/Navbar";
 import { Footer } from "../components/layout/Footer";
+import favicon from "../assets/favicon-32x32.png.asset.json";
 
 function NotFoundComponent() {
   return (
