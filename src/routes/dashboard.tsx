@@ -99,7 +99,7 @@ function DashboardPage() {
             <TabsTrigger value="saved">Guardados</TabsTrigger>
           </TabsList>
           <TabsContent value="mine" className="mt-4">
-            <ResourceGrid items={myResources ?? []} />
+            <ResourceGrid items={myResources ?? []} owner />
           </TabsContent>
           <TabsContent value="saved" className="mt-4">
             <div className="rounded-xl border border-dashed border-border bg-muted/30 py-16 text-center text-sm text-muted-foreground">

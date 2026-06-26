@@ -1,13 +1,43 @@
-import { Link } from "@tanstack/react-router";
-import { Download, Heart, FileText } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  Download,
+  Heart,
+  FileText,
+  MoreVertical,
+  Eye,
+  Pencil,
+  Trash2,
+} from "lucide-react";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   RESOURCE_FORMAT_LABEL,
   RESOURCE_TYPE_LABEL,
   type Resource,
 } from "@/lib/api/types";
+import { resources } from "@/lib/api/endpoints/resources";
 
 function timeAgo(iso: string) {
   const diff = Date.now() - new Date(iso).getTime();
@@ -24,10 +54,29 @@ function fileSize(kb?: number) {
   return `${kb} KB`;
 }
 
-export function ResourceCard({ resource }: { resource: Resource }) {
+export function ResourceCard({
+  resource,
+  owner = false,
+}: {
+  resource: Resource;
+  owner?: boolean;
+}) {
   const size = fileSize(resource.fileSizeKb);
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  const remove = useMutation({
+    mutationFn: () => resources.remove(resource.id),
+    onSuccess: () => {
+      toast.success("Recurso eliminado");
+      queryClient.invalidateQueries({ queryKey: ["resources"] });
+    },
+    onError: () => toast.error("No se pudo eliminar"),
+  });
+
   return (
-    <Card className="group flex flex-col gap-3 p-4 transition hover:border-primary/40 hover:shadow-sm">
+    <Card className="group relative flex flex-col gap-3 p-4 transition hover:border-primary/40 hover:shadow-sm">
       <div className="flex items-start justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge variant="secondary" className="bg-primary-soft text-foreground">
@@ -37,9 +86,55 @@ export function ResourceCard({ resource }: { resource: Resource }) {
             {RESOURCE_FORMAT_LABEL[resource.format]}
           </Badge>
         </div>
-        <span className="text-xs text-muted-foreground">
-          {timeAgo(resource.createdAt)}
-        </span>
+        <div className="flex items-center gap-1">
+          <span className="text-xs text-muted-foreground">
+            {timeAgo(resource.createdAt)}
+          </span>
+          {owner && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  aria-label="Acciones"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <MoreVertical className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-40">
+                <DropdownMenuItem
+                  onClick={() =>
+                    navigate({
+                      to: "/recursos/$id",
+                      params: { id: resource.id },
+                    })
+                  }
+                >
+                  <Eye className="mr-2 h-4 w-4" /> Ver
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() =>
+                    navigate({
+                      to: "/recursos/$id/editar",
+                      params: { id: resource.id },
+                    })
+                  }
+                >
+                  <Pencil className="mr-2 h-4 w-4" /> Editar
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  className="text-destructive focus:text-destructive"
+                  onClick={() => setConfirmOpen(true)}
+                >
+                  <Trash2 className="mr-2 h-4 w-4" /> Eliminar
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </div>
       </div>
 
       <Link
@@ -93,6 +188,36 @@ export function ResourceCard({ resource }: { resource: Resource }) {
           )}
         </div>
       </div>
+
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Eliminar este recurso?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta acción no se puede deshacer. Se eliminará{" "}
+              <span className="font-medium text-foreground">
+                {resource.title}
+              </span>{" "}
+              de forma permanente.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={remove.isPending}>
+              Cancelar
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={remove.isPending}
+              onClick={(e) => {
+                e.preventDefault();
+                remove.mutate();
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {remove.isPending ? "Eliminando…" : "Eliminar"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 }
