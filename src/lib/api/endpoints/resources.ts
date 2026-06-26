@@ -105,4 +105,58 @@ export const resources = {
       body: JSON.stringify(payload),
     });
   },
+
+  async update(
+    id: string,
+    payload: {
+      titulo: string;
+      url_externa: string;
+      autor: string;
+      descripcion: string;
+      tipo: number;
+      materia_id: number;
+      año_academico: string;
+      tags: string[];
+    },
+    file: File | null,
+  ): Promise<{ id: string }> {
+    if (USE_MOCKS) {
+      await delay(350);
+      const idx = mockResources.findIndex((r) => r.id === id);
+      if (idx >= 0) {
+        mockResources[idx] = {
+          ...mockResources[idx],
+          title: payload.titulo,
+          description: payload.descripcion,
+          year: Number(payload.año_academico) || mockResources[idx].year,
+          linkUrl: payload.url_externa || mockResources[idx].linkUrl,
+        };
+      }
+      return { id };
+    }
+    if (file) {
+      const fd = new FormData();
+      fd.append("data", JSON.stringify(payload));
+      fd.append("file", file);
+      return apiFetch<{ id: string }>(`/resources/${id}`, {
+        method: "PUT",
+        body: fd,
+        headers: {},
+      });
+    }
+    return apiFetch<{ id: string }>(`/resources/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async remove(id: string): Promise<void> {
+    if (USE_MOCKS) {
+      await delay(250);
+      const idx = mockResources.findIndex((r) => r.id === id);
+      if (idx >= 0) mockResources.splice(idx, 1);
+      return;
+    }
+    await apiFetch<void>(`/resources/${id}`, { method: "DELETE" });
+  },
 };
