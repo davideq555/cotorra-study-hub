@@ -38,6 +38,8 @@ export const auth = {
         fullName: input.fullName,
         career: input.career,
         joinedAt: new Date().toISOString(),
+        role: "alumno",
+        verified: false,
       };
       return { token: `mock-token-${user.id}`, user };
     }

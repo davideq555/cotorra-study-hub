@@ -63,6 +63,17 @@ export const RESOURCE_FORMAT_LABEL: Record<ResourceFormat, string> =
     {} as Record<ResourceFormat, string>,
   );
 
+export type UserRole = "alumno" | "docente" | "colaborador" | "admin";
+
+export const USER_ROLES: UserRole[] = ["alumno", "docente", "colaborador", "admin"];
+
+export const USER_ROLE_LABEL: Record<UserRole, string> = {
+  alumno: "Alumno",
+  docente: "Docente",
+  colaborador: "Colaborador",
+  admin: "Administrador",
+};
+
 export interface User {
   id: string;
   username: string;
@@ -73,6 +84,8 @@ export interface User {
   career?: string;
   university?: string;
   joinedAt: string;
+  role: UserRole;
+  verified: boolean;
 }
 
 export interface Resource {
