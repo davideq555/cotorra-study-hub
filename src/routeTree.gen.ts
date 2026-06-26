@@ -14,6 +14,7 @@ import { Route as RecursosRouteImport } from './routes/recursos'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as RecursosIndexRouteImport } from './routes/recursos.index'
 import { Route as RecursosIdRouteImport } from './routes/recursos.$id'
 import { Route as PerfilUsernameRouteImport } from './routes/perfil.$username'
 
@@ -42,6 +43,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RecursosIndexRoute = RecursosIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => RecursosRoute,
+} as any)
 const RecursosIdRoute = RecursosIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -61,15 +67,16 @@ export interface FileRoutesByFullPath {
   '/registro': typeof RegistroRoute
   '/perfil/$username': typeof PerfilUsernameRoute
   '/recursos/$id': typeof RecursosIdRoute
+  '/recursos/': typeof RecursosIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
-  '/recursos': typeof RecursosRouteWithChildren
   '/registro': typeof RegistroRoute
   '/perfil/$username': typeof PerfilUsernameRoute
   '/recursos/$id': typeof RecursosIdRoute
+  '/recursos': typeof RecursosIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,6 +87,7 @@ export interface FileRoutesById {
   '/registro': typeof RegistroRoute
   '/perfil/$username': typeof PerfilUsernameRoute
   '/recursos/$id': typeof RecursosIdRoute
+  '/recursos/': typeof RecursosIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,15 +99,16 @@ export interface FileRouteTypes {
     | '/registro'
     | '/perfil/$username'
     | '/recursos/$id'
+    | '/recursos/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/dashboard'
     | '/login'
-    | '/recursos'
     | '/registro'
     | '/perfil/$username'
     | '/recursos/$id'
+    | '/recursos'
   id:
     | '__root__'
     | '/'
@@ -109,6 +118,7 @@ export interface FileRouteTypes {
     | '/registro'
     | '/perfil/$username'
     | '/recursos/$id'
+    | '/recursos/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -157,6 +167,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/recursos/': {
+      id: '/recursos/'
+      path: '/'
+      fullPath: '/recursos/'
+      preLoaderRoute: typeof RecursosIndexRouteImport
+      parentRoute: typeof RecursosRoute
+    }
     '/recursos/$id': {
       id: '/recursos/$id'
       path: '/$id'
@@ -176,10 +193,12 @@ declare module '@tanstack/react-router' {
 
 interface RecursosRouteChildren {
   RecursosIdRoute: typeof RecursosIdRoute
+  RecursosIndexRoute: typeof RecursosIndexRoute
 }
 
 const RecursosRouteChildren: RecursosRouteChildren = {
   RecursosIdRoute: RecursosIdRoute,
+  RecursosIndexRoute: RecursosIndexRoute,
 }
 
 const RecursosRouteWithChildren = RecursosRoute._addFileChildren(
