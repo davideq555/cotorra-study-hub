@@ -30,7 +30,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { toast } from "@/components/ui/sonner";
+import { toast } from "sonner";
 import { users as usersApi } from "@/lib/api/endpoints/users";
 import {
   USER_ROLES,
