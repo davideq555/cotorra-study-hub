@@ -84,9 +84,11 @@ export function Navbar() {
 
           {isAuthenticated && user ? (
             <>
-              <Button size="sm" className="hidden sm:inline-flex">
-                <Upload className="mr-1.5 h-4 w-4" />
-                Subir
+              <Button asChild size="sm" className="hidden sm:inline-flex">
+                <Link to="/recursos/subir">
+                  <Upload className="mr-1.5 h-4 w-4" />
+                  Subir
+                </Link>
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>

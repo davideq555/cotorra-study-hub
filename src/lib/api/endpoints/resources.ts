@@ -71,4 +71,38 @@ export const resources = {
     }
     return apiFetch<Resource[]>(`/users/${username}/resources`);
   },
+
+  async create(
+    payload: {
+      titulo: string;
+      url_externa: string;
+      autor: string;
+      descripcion: string;
+      tipo: number;
+      materia_id: number;
+      año_academico: string;
+      tags: string[];
+    },
+    file: File | null,
+  ): Promise<{ id: string }> {
+    if (USE_MOCKS) {
+      await delay(400);
+      const id = `r${mockResources.length + 1}`;
+      return { id };
+    }
+    if (file) {
+      const fd = new FormData();
+      fd.append("data", JSON.stringify(payload));
+      fd.append("file", file);
+      return apiFetch<{ id: string }>(`/resources`, {
+        method: "POST",
+        body: fd,
+        headers: {},
+      });
+    }
+    return apiFetch<{ id: string }>(`/resources`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
 };

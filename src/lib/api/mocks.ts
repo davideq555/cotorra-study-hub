@@ -91,6 +91,21 @@ const subjects: Record<string, string[]> = {
   Medicina: ["Anatomía", "Fisiología", "Histología", "Bioquímica"],
 };
 
+export interface Materia {
+  id: number;
+  nombre: string;
+  carrera: string;
+}
+
+export const mockMaterias: Materia[] = Object.entries(subjects).flatMap(
+  ([carrera, list], ci) =>
+    list.map((nombre, si) => ({
+      id: ci * 100 + si + 1,
+      nombre: `${nombre} — ${carrera}`,
+      carrera,
+    })),
+);
+
 const types: ResourceType[] = [
   "APUNTE",
   "TP",
