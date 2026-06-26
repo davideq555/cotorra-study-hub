@@ -1,0 +1,266 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { CheckCircle2, Search, ShieldCheck, Trash2, XCircle } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { toast } from "@/components/ui/sonner";
+import { users as usersApi } from "@/lib/api/endpoints/users";
+import {
+  USER_ROLES,
+  USER_ROLE_LABEL,
+  type User,
+  type UserRole,
+} from "@/lib/api/types";
+import { useAuth } from "@/lib/auth/AuthContext";
+
+export const Route = createFileRoute("/admin/usuarios")({
+  head: () => ({
+    meta: [{ title: "Administrar usuarios · Cotorra" }],
+  }),
+  component: AdminUsersPage,
+});
+
+function AdminUsersPage() {
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+
+  const [q, setQ] = useState("");
+  const [role, setRole] = useState<UserRole | "all">("all");
+  const [verified, setVerified] = useState<"all" | "yes" | "no">("all");
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
+  const [toDelete, setToDelete] = useState<User | null>(null);
+
+  useEffect(() => {
+    if (!loading && (!user || user.role !== "admin")) {
+      navigate({ to: "/" });
+    }
+  }, [loading, user, navigate]);
+
+  useEffect(() => setPage(1), [q, role, verified]);
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["admin-users", q, role, verified, page],
+    queryFn: () =>
+      usersApi.list({
+        q: q || undefined,
+        role: role === "all" ? undefined : role,
+        verified,
+        page,
+        pageSize,
+      }),
+  });
+
+  const invalidate = () => qc.invalidateQueries({ queryKey: ["admin-users"] });
+
+  const handleVerify = async (u: User) => {
+    await usersApi.setVerified(u.id, !u.verified);
+    toast.success(u.verified ? "Verificación removida" : "Usuario verificado");
+    invalidate();
+  };
+
+  const handleDelete = async () => {
+    if (!toDelete) return;
+    await usersApi.remove(toDelete.id);
+    toast.success("Usuario eliminado");
+    setToDelete(null);
+    invalidate();
+  };
+
+  const totalPages = data ? Math.max(1, Math.ceil(data.total / pageSize)) : 1;
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8">
+      <div className="mb-6">
+        <h1 className="font-display text-2xl font-semibold">Administrar usuarios</h1>
+        <p className="text-sm text-muted-foreground">
+          Lista, verifica y elimina usuarios de la plataforma.
+        </p>
+      </div>
+
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Buscar por nombre, usuario o email…"
+            className="pl-9"
+          />
+        </div>
+        <Select value={role} onValueChange={(v) => setRole(v as UserRole | "all")}>
+          <SelectTrigger className="w-full sm:w-44">
+            <SelectValue placeholder="Rol" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todos los roles</SelectItem>
+            {USER_ROLES.map((r) => (
+              <SelectItem key={r} value={r}>
+                {USER_ROLE_LABEL[r]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={verified} onValueChange={(v) => setVerified(v as typeof verified)}>
+          <SelectTrigger className="w-full sm:w-44">
+            <SelectValue placeholder="Verificación" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todos</SelectItem>
+            <SelectItem value="yes">Verificados</SelectItem>
+            <SelectItem value="no">No verificados</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="rounded-lg border border-border bg-card">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Usuario</TableHead>
+              <TableHead>Email</TableHead>
+              <TableHead>Rol</TableHead>
+              <TableHead>Verificado</TableHead>
+              <TableHead>Alta</TableHead>
+              <TableHead className="text-right">Acciones</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {isLoading && (
+              <TableRow>
+                <TableCell colSpan={6} className="py-8 text-center text-muted-foreground">
+                  Cargando…
+                </TableCell>
+              </TableRow>
+            )}
+            {!isLoading && data?.items.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={6} className="py-8 text-center text-muted-foreground">
+                  Sin resultados.
+                </TableCell>
+              </TableRow>
+            )}
+            {data?.items.map((u) => (
+              <TableRow key={u.id}>
+                <TableCell>
+                  <div className="font-medium">{u.fullName}</div>
+                  <div className="text-xs text-muted-foreground">@{u.username}</div>
+                </TableCell>
+                <TableCell className="text-sm">{u.email}</TableCell>
+                <TableCell>
+                  <Badge variant="secondary">{USER_ROLE_LABEL[u.role]}</Badge>
+                </TableCell>
+                <TableCell>
+                  {u.verified ? (
+                    <span className="inline-flex items-center gap-1 text-sm text-emerald-600">
+                      <CheckCircle2 className="h-4 w-4" /> Sí
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
+                      <XCircle className="h-4 w-4" /> No
+                    </span>
+                  )}
+                </TableCell>
+                <TableCell className="text-sm text-muted-foreground">
+                  {new Date(u.joinedAt).toLocaleDateString()}
+                </TableCell>
+                <TableCell className="text-right">
+                  <div className="inline-flex gap-2">
+                    <Button
+                      size="sm"
+                      variant={u.verified ? "outline" : "default"}
+                      onClick={() => handleVerify(u)}
+                    >
+                      <ShieldCheck className="mr-1 h-4 w-4" />
+                      {u.verified ? "Quitar" : "Verificar"}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => setToDelete(u)}
+                      disabled={u.id === user?.id}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+
+      <div className="mt-4 flex items-center justify-between text-sm">
+        <div className="text-muted-foreground">
+          {data ? `${data.total} usuarios` : ""}
+        </div>
+        <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={page <= 1}
+            onClick={() => setPage((p) => p - 1)}
+          >
+            Anterior
+          </Button>
+          <span className="text-muted-foreground">
+            Página {page} de {totalPages}
+          </span>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={page >= totalPages}
+            onClick={() => setPage((p) => p + 1)}
+          >
+            Siguiente
+          </Button>
+        </div>
+      </div>
+
+      <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Eliminar usuario</AlertDialogTitle>
+            <AlertDialogDescription>
+              ¿Seguro que querés eliminar a{" "}
+              <span className="font-medium">{toDelete?.fullName}</span>? Esta acción
+              no se puede deshacer.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete}>Eliminar</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
