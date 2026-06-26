@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
+  RESOURCE_FORMAT_LABEL,
   RESOURCE_TYPE_LABEL,
   type Resource,
 } from "@/lib/api/types";
@@ -17,31 +18,42 @@ function timeAgo(iso: string) {
   return `hace ${Math.floor(days / 30)}m`;
 }
 
-function fileSize(kb: number) {
+function fileSize(kb?: number) {
+  if (!kb) return null;
   if (kb > 1024) return `${(kb / 1024).toFixed(1)} MB`;
   return `${kb} KB`;
 }
 
 export function ResourceCard({ resource }: { resource: Resource }) {
+  const size = fileSize(resource.fileSizeKb);
   return (
     <Card className="group flex flex-col gap-3 p-4 transition hover:border-primary/40 hover:shadow-sm">
       <div className="flex items-start justify-between gap-2">
-        <Badge variant="secondary" className="bg-primary-soft text-foreground">
-          {RESOURCE_TYPE_LABEL[resource.type]}
-        </Badge>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Badge variant="secondary" className="bg-primary-soft text-foreground">
+            {RESOURCE_TYPE_LABEL[resource.type]}
+          </Badge>
+          <Badge variant="outline" className="text-[10px] font-medium">
+            {RESOURCE_FORMAT_LABEL[resource.format]}
+          </Badge>
+        </div>
         <span className="text-xs text-muted-foreground">
           {timeAgo(resource.createdAt)}
         </span>
       </div>
 
-      <div className="min-w-0">
+      <Link
+        to="/recursos/$id"
+        params={{ id: resource.id }}
+        className="min-w-0 outline-none"
+      >
         <h3 className="truncate font-display text-base font-semibold leading-tight group-hover:text-primary">
           {resource.title}
         </h3>
         <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
           {resource.description}
         </p>
-      </div>
+      </Link>
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
         <span className="font-medium text-foreground/80">{resource.subject}</span>
@@ -74,9 +86,11 @@ export function ResourceCard({ resource }: { resource: Resource }) {
           <span className="inline-flex items-center gap-1">
             <Download className="h-3.5 w-3.5" /> {resource.downloads}
           </span>
-          <span className="hidden items-center gap-1 sm:inline-flex">
-            <FileText className="h-3.5 w-3.5" /> {fileSize(resource.fileSizeKb)}
-          </span>
+          {size && (
+            <span className="hidden items-center gap-1 sm:inline-flex">
+              <FileText className="h-3.5 w-3.5" /> {size}
+            </span>
+          )}
         </div>
       </div>
     </Card>

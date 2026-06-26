@@ -1,5 +1,6 @@
 import type {
   Resource,
+  ResourceFormat,
   ResourceType,
   User,
   UserStats,
@@ -61,8 +62,48 @@ const types: ResourceType[] = [
   "OTRO",
 ];
 
+const formats: ResourceFormat[] = [
+  "PDF",
+  "IMAGEN",
+  "DOCUMENTO",
+  "PRESENTACION",
+  "HOJA_CALCULO",
+  "ENLACE",
+  "ZIP",
+];
+
+const SAMPLE_PDF =
+  "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf";
+const SAMPLE_LINK = "https://es.wikipedia.org/wiki/Algoritmo";
+
 function pick<T>(arr: T[], i: number): T {
   return arr[i % arr.length];
+}
+
+function assetsForFormat(format: ResourceFormat, i: number, subject: string) {
+  const slug = subject.toLowerCase().replace(/\s+/g, "-");
+  switch (format) {
+    case "PDF":
+      return {
+        fileName: `${slug}-${i + 1}.pdf`,
+        fileUrl: SAMPLE_PDF,
+      };
+    case "IMAGEN":
+      return {
+        fileName: `${slug}-${i + 1}.jpg`,
+        fileUrl: `https://picsum.photos/seed/cotorra-${i}/1200/800`,
+      };
+    case "DOCUMENTO":
+      return { fileName: `${slug}-${i + 1}.docx` };
+    case "PRESENTACION":
+      return { fileName: `${slug}-${i + 1}.pptx` };
+    case "HOJA_CALCULO":
+      return { fileName: `${slug}-${i + 1}.xlsx` };
+    case "ZIP":
+      return { fileName: `${slug}-${i + 1}.zip` };
+    case "ENLACE":
+      return { linkUrl: SAMPLE_LINK };
+  }
 }
 
 export const mockResources: Resource[] = Array.from({ length: 18 }, (_, i) => {
@@ -70,12 +111,15 @@ export const mockResources: Resource[] = Array.from({ length: 18 }, (_, i) => {
   const subjList = subjects[author.career ?? "Ingeniería en Sistemas"];
   const subject = pick(subjList, i);
   const type = pick(types, i);
+  const format = pick(formats, i);
+  const assets = assetsForFormat(format, i, subject);
   return {
     id: `r${i + 1}`,
     title: `${subject} — ${type === "APUNTE" ? "Apuntes completos" : type === "EXAMEN" ? "Final resuelto" : type === "TP" ? "TP integrador" : type === "TESIS" ? "Tesis de grado" : "Material de estudio"} ${2022 + (i % 4)}`,
     description:
       "Material compartido por la comunidad. Incluye explicaciones, ejemplos resueltos y referencias a la bibliografía recomendada.",
     type,
+    format,
     subject,
     career: author.career ?? "Ingeniería en Sistemas",
     year: 2022 + (i % 4),
@@ -87,9 +131,9 @@ export const mockResources: Resource[] = Array.from({ length: 18 }, (_, i) => {
     },
     downloads: 40 + ((i * 37) % 800),
     likes: 5 + ((i * 13) % 220),
-    fileName: `${subject.toLowerCase().replace(/\s+/g, "-")}-${i + 1}.pdf`,
-    fileSizeKb: 200 + ((i * 91) % 4800),
+    fileSizeKb: format === "ENLACE" ? undefined : 200 + ((i * 91) % 4800),
     createdAt: new Date(Date.now() - i * 86_400_000 * 3).toISOString(),
+    ...assets,
   };
 });
 

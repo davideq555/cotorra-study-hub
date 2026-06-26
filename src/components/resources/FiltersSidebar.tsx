@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import {
+  RESOURCE_FORMATS,
   RESOURCE_TYPES,
   RESOURCE_TYPE_LABEL,
   type ResourceFilters,
@@ -49,6 +50,28 @@ export function FiltersSidebar({ value, onChange }: Props) {
             {RESOURCE_TYPES.map((t) => (
               <SelectItem key={t} value={t}>
                 {RESOURCE_TYPE_LABEL[t]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="space-y-2">
+        <Label>Formato</Label>
+        <Select
+          value={value.format ?? ALL}
+          onValueChange={(v) =>
+            set({ format: v === ALL ? undefined : (v as ResourceFilters["format"]) })
+          }
+        >
+          <SelectTrigger>
+            <SelectValue placeholder="Todos" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>Todos</SelectItem>
+            {RESOURCE_FORMATS.map((f) => (
+              <SelectItem key={f.nombre} value={f.nombre}>
+                {f.label}
               </SelectItem>
             ))}
           </SelectContent>
