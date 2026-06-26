@@ -57,6 +57,28 @@ export function FiltersSidebar({ value, onChange }: Props) {
       </div>
 
       <div className="space-y-2">
+        <Label>Formato</Label>
+        <Select
+          value={value.format ?? ALL}
+          onValueChange={(v) =>
+            set({ format: v === ALL ? undefined : (v as ResourceFilters["format"]) })
+          }
+        >
+          <SelectTrigger>
+            <SelectValue placeholder="Todos" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>Todos</SelectItem>
+            {RESOURCE_FORMATS.map((f) => (
+              <SelectItem key={f.nombre} value={f.nombre}>
+                {f.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="space-y-2">
         <Label>Carrera</Label>
         <Select
           value={value.career ?? ALL}
