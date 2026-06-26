@@ -15,6 +15,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as RecursosIndexRouteImport } from './routes/recursos.index'
+import { Route as RecursosSubirRouteImport } from './routes/recursos.subir'
 import { Route as RecursosIdRouteImport } from './routes/recursos.$id'
 import { Route as PerfilUsernameRouteImport } from './routes/perfil.$username'
 import { Route as AdminUsuariosRouteImport } from './routes/admin.usuarios'
@@ -49,6 +50,11 @@ const RecursosIndexRoute = RecursosIndexRouteImport.update({
   path: '/',
   getParentRoute: () => RecursosRoute,
 } as any)
+const RecursosSubirRoute = RecursosSubirRouteImport.update({
+  id: '/subir',
+  path: '/subir',
+  getParentRoute: () => RecursosRoute,
+} as any)
 const RecursosIdRoute = RecursosIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -74,6 +80,7 @@ export interface FileRoutesByFullPath {
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/perfil/$username': typeof PerfilUsernameRoute
   '/recursos/$id': typeof RecursosIdRoute
+  '/recursos/subir': typeof RecursosSubirRoute
   '/recursos/': typeof RecursosIndexRoute
 }
 export interface FileRoutesByTo {
@@ -84,6 +91,7 @@ export interface FileRoutesByTo {
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/perfil/$username': typeof PerfilUsernameRoute
   '/recursos/$id': typeof RecursosIdRoute
+  '/recursos/subir': typeof RecursosSubirRoute
   '/recursos': typeof RecursosIndexRoute
 }
 export interface FileRoutesById {
@@ -96,6 +104,7 @@ export interface FileRoutesById {
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/perfil/$username': typeof PerfilUsernameRoute
   '/recursos/$id': typeof RecursosIdRoute
+  '/recursos/subir': typeof RecursosSubirRoute
   '/recursos/': typeof RecursosIndexRoute
 }
 export interface FileRouteTypes {
@@ -109,6 +118,7 @@ export interface FileRouteTypes {
     | '/admin/usuarios'
     | '/perfil/$username'
     | '/recursos/$id'
+    | '/recursos/subir'
     | '/recursos/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -119,6 +129,7 @@ export interface FileRouteTypes {
     | '/admin/usuarios'
     | '/perfil/$username'
     | '/recursos/$id'
+    | '/recursos/subir'
     | '/recursos'
   id:
     | '__root__'
@@ -130,6 +141,7 @@ export interface FileRouteTypes {
     | '/admin/usuarios'
     | '/perfil/$username'
     | '/recursos/$id'
+    | '/recursos/subir'
     | '/recursos/'
   fileRoutesById: FileRoutesById
 }
@@ -187,6 +199,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RecursosIndexRouteImport
       parentRoute: typeof RecursosRoute
     }
+    '/recursos/subir': {
+      id: '/recursos/subir'
+      path: '/subir'
+      fullPath: '/recursos/subir'
+      preLoaderRoute: typeof RecursosSubirRouteImport
+      parentRoute: typeof RecursosRoute
+    }
     '/recursos/$id': {
       id: '/recursos/$id'
       path: '/$id'
@@ -213,11 +232,13 @@ declare module '@tanstack/react-router' {
 
 interface RecursosRouteChildren {
   RecursosIdRoute: typeof RecursosIdRoute
+  RecursosSubirRoute: typeof RecursosSubirRoute
   RecursosIndexRoute: typeof RecursosIndexRoute
 }
 
 const RecursosRouteChildren: RecursosRouteChildren = {
   RecursosIdRoute: RecursosIdRoute,
+  RecursosSubirRoute: RecursosSubirRoute,
   RecursosIndexRoute: RecursosIndexRoute,
 }
 
@@ -237,13 +258,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
