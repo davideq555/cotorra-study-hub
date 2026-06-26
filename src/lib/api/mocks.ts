@@ -148,7 +148,7 @@ function assetsForFormat(format: ResourceFormat, i: number, subject: string) {
 
 export const mockResources: Resource[] = Array.from({ length: 18 }, (_, i) => {
   const author = pick(mockUsers, i);
-  const subjList = subjects[author.career ?? "Ingeniería en Sistemas"];
+  const subjList = subjects[author.career ?? ""] ?? subjects["Ingeniería en Sistemas"];
   const subject = pick(subjList, i);
   const type = pick(types, i);
   const format = pick(formats, i);
