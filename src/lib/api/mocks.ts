@@ -16,6 +16,8 @@ export const mockUsers: User[] = [
     career: "Ingeniería en Sistemas",
     university: "UTN FRBA",
     joinedAt: "2024-03-12T10:00:00Z",
+    role: "admin",
+    verified: true,
   },
   {
     id: "u2",
@@ -26,6 +28,8 @@ export const mockUsers: User[] = [
     career: "Abogacía",
     university: "UBA",
     joinedAt: "2024-05-02T10:00:00Z",
+    role: "alumno",
+    verified: true,
   },
   {
     id: "u3",
@@ -36,8 +40,44 @@ export const mockUsers: User[] = [
     career: "Medicina",
     university: "UNC",
     joinedAt: "2025-01-20T10:00:00Z",
+    role: "docente",
+    verified: false,
   },
 ];
+
+const extraUsers: User[] = Array.from({ length: 22 }, (_, i) => {
+  const roles: import("./types").UserRole[] = ["alumno", "alumno", "alumno", "docente", "colaborador"];
+  const careers = ["Ingeniería en Sistemas", "Abogacía", "Medicina", "Arquitectura", "Psicología"];
+  const names = [
+    ["Juan Pérez", "juan.perez"],
+    ["María López", "maria.lopez"],
+    ["Carlos Gómez", "carlos.g"],
+    ["Ana Torres", "ana.torres"],
+    ["Diego Sosa", "diego.s"],
+    ["Valentina Ruiz", "valen.r"],
+    ["Bruno Castro", "bruno.c"],
+    ["Camila Vega", "cami.v"],
+    ["Tomás Núñez", "tomas.n"],
+    ["Julieta Méndez", "juli.m"],
+    ["Federico Paz", "fede.paz"],
+    ["Martina Silva", "marti.s"],
+  ];
+  const [fullName, username] = names[i % names.length];
+  return {
+    id: `u${i + 4}`,
+    username: `${username}${i}`,
+    email: `${username}${i}@cotorra.app`,
+    fullName,
+    career: careers[i % careers.length],
+    university: "UBA",
+    joinedAt: new Date(Date.now() - i * 86_400_000 * 7).toISOString(),
+    role: roles[i % roles.length],
+    verified: i % 3 !== 0,
+  };
+});
+
+mockUsers.push(...extraUsers);
+
 
 const subjects: Record<string, string[]> = {
   "Ingeniería en Sistemas": [
