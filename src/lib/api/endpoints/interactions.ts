@@ -1,0 +1,177 @@
+import { apiFetch, delay, USE_MOCKS } from "../client";
+import { mockUsers } from "../mocks";
+
+export interface Comment {
+  id: string;
+  resourceId: string;
+  userId: string;
+  username: string;
+  fullName: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface Rating {
+  userId: string;
+  resourceId: string;
+  stars: number;
+}
+
+export interface RatingSummary {
+  average: number;
+  count: number;
+  userStars: number | null;
+}
+
+// In-memory mock state
+const favorites: Set<string> = new Set(); // `${userId}:${resourceId}`
+const comments: Comment[] = [
+  {
+    id: "c1",
+    resourceId: "r1",
+    userId: "u2",
+    username: "mateo.r",
+    fullName: "Mateo Ramírez",
+    content: "Excelente material, muy completo. ¡Gracias por compartir!",
+    createdAt: new Date(Date.now() - 86_400_000 * 2).toISOString(),
+  },
+  {
+    id: "c2",
+    resourceId: "r1",
+    userId: "u3",
+    username: "sofi.med",
+    fullName: "Sofía Pereyra",
+    content: "Me sirvió mucho para preparar el final.",
+    createdAt: new Date(Date.now() - 86_400_000).toISOString(),
+  },
+];
+const ratings: Rating[] = [
+  { userId: "u2", resourceId: "r1", stars: 5 },
+  { userId: "u3", resourceId: "r1", stars: 4 },
+  { userId: "u4", resourceId: "r1", stars: 5 },
+];
+
+function favKey(userId: string, resourceId: string) {
+  return `${userId}:${resourceId}`;
+}
+
+export const interactions = {
+  async isFavorite(resourceId: string, userId: string | null): Promise<boolean> {
+    if (!userId) return false;
+    if (USE_MOCKS) {
+      await delay(80);
+      return favorites.has(favKey(userId, resourceId));
+    }
+    return apiFetch<{ favorite: boolean }>(
+      `/resources/${resourceId}/favorite`,
+    ).then((r) => r.favorite);
+  },
+
+  async toggleFavorite(
+    resourceId: string,
+    userId: string,
+  ): Promise<{ favorite: boolean }> {
+    if (USE_MOCKS) {
+      await delay(120);
+      const key = favKey(userId, resourceId);
+      if (favorites.has(key)) {
+        favorites.delete(key);
+        return { favorite: false };
+      }
+      favorites.add(key);
+      return { favorite: true };
+    }
+    return apiFetch<{ favorite: boolean }>(
+      `/resources/${resourceId}/favorite`,
+      { method: "POST" },
+    );
+  },
+
+  async listComments(resourceId: string): Promise<Comment[]> {
+    if (USE_MOCKS) {
+      await delay(150);
+      return comments
+        .filter((c) => c.resourceId === resourceId)
+        .sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+        );
+    }
+    return apiFetch<Comment[]>(`/resources/${resourceId}/comments`);
+  },
+
+  async addComment(
+    resourceId: string,
+    userId: string,
+    content: string,
+  ): Promise<Comment> {
+    if (USE_MOCKS) {
+      await delay(180);
+      const user = mockUsers.find((u) => u.id === userId);
+      const c: Comment = {
+        id: `c${comments.length + 1}_${Date.now()}`,
+        resourceId,
+        userId,
+        username: user?.username ?? "anon",
+        fullName: user?.fullName ?? "Anónimo",
+        content,
+        createdAt: new Date().toISOString(),
+      };
+      comments.push(c);
+      return c;
+    }
+    return apiFetch<Comment>(`/resources/${resourceId}/comments`, {
+      method: "POST",
+      body: JSON.stringify({ content }),
+    });
+  },
+
+  async deleteComment(commentId: string): Promise<void> {
+    if (USE_MOCKS) {
+      await delay(120);
+      const idx = comments.findIndex((c) => c.id === commentId);
+      if (idx >= 0) comments.splice(idx, 1);
+      return;
+    }
+    await apiFetch<void>(`/comments/${commentId}`, { method: "DELETE" });
+  },
+
+  async ratingSummary(
+    resourceId: string,
+    userId: string | null,
+  ): Promise<RatingSummary> {
+    if (USE_MOCKS) {
+      await delay(100);
+      const rs = ratings.filter((r) => r.resourceId === resourceId);
+      const count = rs.length;
+      const average =
+        count === 0 ? 0 : rs.reduce((acc, r) => acc + r.stars, 0) / count;
+      const userStars =
+        userId != null
+          ? (rs.find((r) => r.userId === userId)?.stars ?? null)
+          : null;
+      return { average, count, userStars };
+    }
+    return apiFetch<RatingSummary>(`/resources/${resourceId}/rating`);
+  },
+
+  async rate(
+    resourceId: string,
+    userId: string,
+    stars: number,
+  ): Promise<RatingSummary> {
+    if (USE_MOCKS) {
+      await delay(150);
+      const existing = ratings.find(
+        (r) => r.resourceId === resourceId && r.userId === userId,
+      );
+      if (existing) existing.stars = stars;
+      else ratings.push({ resourceId, userId, stars });
+      return interactions.ratingSummary(resourceId, userId);
+    }
+    return apiFetch<RatingSummary>(`/resources/${resourceId}/rating`, {
+      method: "POST",
+      body: JSON.stringify({ stars }),
+    });
+  },
+};
