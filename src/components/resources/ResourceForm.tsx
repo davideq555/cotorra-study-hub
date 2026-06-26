@@ -1,0 +1,394 @@
+import { useState } from "react";
+import { z } from "zod";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { FileUp, Link2, Upload, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { RESOURCE_TYPES, RESOURCE_TYPE_LABEL } from "@/lib/api/types";
+import { mockMaterias } from "@/lib/api/mocks";
+
+const baseSchema = {
+  titulo: z.string().trim().min(3, "Mínimo 3 caracteres").max(150),
+  autor: z.string().trim().min(2, "Requerido").max(120),
+  descripcion: z.string().trim().min(10, "Contá un poco más").max(1000),
+  tipo: z.coerce.number().int().min(1, "Elegí un tipo"),
+  materia_id: z.coerce.number().int().min(1, "Elegí una materia"),
+  año_academico: z.string().trim().regex(/^\d{4}$/, "Año en formato AAAA"),
+};
+
+const fileSchema = z.object({
+  mode: z.literal("file"),
+  ...baseSchema,
+  url_externa: z.string().optional(),
+});
+
+const linkSchema = z.object({
+  mode: z.literal("link"),
+  ...baseSchema,
+  url_externa: z.string().trim().url("URL inválida"),
+});
+
+const schema = z.discriminatedUnion("mode", [fileSchema, linkSchema]);
+export type ResourceFormValues = z.infer<typeof schema>;
+
+export interface ResourcePayload {
+  titulo: string;
+  url_externa: string;
+  autor: string;
+  descripcion: string;
+  tipo: number;
+  materia_id: number;
+  año_academico: string;
+  tags: string[];
+}
+
+export interface ResourceFormInitial {
+  mode?: "file" | "link";
+  titulo?: string;
+  autor?: string;
+  descripcion?: string;
+  url_externa?: string;
+  tipo?: number;
+  materia_id?: number;
+  año_academico?: string;
+  tags?: string[];
+}
+
+interface Props {
+  initial?: ResourceFormInitial;
+  submitLabel: string;
+  submittingLabel: string;
+  fileRequired?: boolean;
+  onSubmit: (payload: ResourcePayload, file: File | null) => Promise<void>;
+  onCancel: () => void;
+}
+
+export function ResourceForm({
+  initial,
+  submitLabel,
+  submittingLabel,
+  fileRequired = true,
+  onSubmit,
+  onCancel,
+}: Props) {
+  const [mode, setMode] = useState<"file" | "link">(initial?.mode ?? "file");
+  const [file, setFile] = useState<File | null>(null);
+  const [tags, setTags] = useState<string[]>(initial?.tags ?? []);
+  const [tagInput, setTagInput] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const form = useForm<ResourceFormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      mode: initial?.mode ?? "file",
+      titulo: initial?.titulo ?? "",
+      autor: initial?.autor ?? "",
+      descripcion: initial?.descripcion ?? "",
+      url_externa: initial?.url_externa ?? "",
+      tipo: initial?.tipo,
+      materia_id: initial?.materia_id,
+      año_academico: initial?.año_academico ?? String(new Date().getFullYear()),
+    } as ResourceFormValues,
+  });
+
+  const switchMode = (m: "file" | "link") => {
+    setMode(m);
+    form.setValue("mode", m);
+  };
+
+  const addTag = () => {
+    const t = tagInput.trim();
+    if (!t || tags.includes(t) || tags.length >= 8) return;
+    setTags([...tags, t]);
+    setTagInput("");
+  };
+
+  const removeTag = (t: string) => setTags(tags.filter((x) => x !== t));
+
+  const handleSubmit = async (values: ResourceFormValues) => {
+    if (values.mode === "file" && fileRequired && !file) {
+      form.setError("root", { message: "Adjuntá un archivo" });
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await onSubmit(
+        {
+          titulo: values.titulo,
+          url_externa: values.mode === "link" ? values.url_externa ?? "" : "",
+          autor: values.autor,
+          descripcion: values.descripcion,
+          tipo: values.tipo,
+          materia_id: values.materia_id,
+          año_academico: values.año_academico,
+          tags,
+        },
+        values.mode === "file" ? file : null,
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <>
+      <div className="mb-6 inline-flex rounded-lg border border-border bg-muted/40 p-1">
+        <button
+          type="button"
+          onClick={() => switchMode("file")}
+          className={`inline-flex items-center gap-2 rounded-md px-4 py-1.5 text-sm font-medium transition ${
+            mode === "file"
+              ? "bg-background shadow-sm"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          <FileUp className="h-4 w-4" /> Archivo
+        </button>
+        <button
+          type="button"
+          onClick={() => switchMode("link")}
+          className={`inline-flex items-center gap-2 rounded-md px-4 py-1.5 text-sm font-medium transition ${
+            mode === "link"
+              ? "bg-background shadow-sm"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          <Link2 className="h-4 w-4" /> Enlace externo
+        </button>
+      </div>
+
+      <Card className="p-6">
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-5">
+            {mode === "file" ? (
+              <div className="space-y-2">
+                <Label>Archivo {!fileRequired && <span className="text-xs text-muted-foreground">(opcional, reemplaza el actual)</span>}</Label>
+                <label
+                  htmlFor="file-input"
+                  className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-border bg-muted/30 px-4 py-8 text-center transition hover:bg-muted/50"
+                >
+                  <Upload className="mb-2 h-6 w-6 text-muted-foreground" />
+                  <span className="text-sm font-medium">
+                    {file ? file.name : "Hacé clic para seleccionar un archivo"}
+                  </span>
+                  <span className="mt-1 text-xs text-muted-foreground">
+                    PDF, DOCX, PPTX, XLSX, ZIP, imagen…
+                  </span>
+                  <input
+                    id="file-input"
+                    type="file"
+                    className="hidden"
+                    onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                  />
+                </label>
+                {form.formState.errors.root && (
+                  <p className="text-sm text-destructive">
+                    {form.formState.errors.root.message}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <FormField
+                control={form.control}
+                name="url_externa"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>URL externa</FormLabel>
+                    <FormControl>
+                      <Input placeholder="https://ejemplo.com/recurso" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
+
+            <FormField
+              control={form.control}
+              name="titulo"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Título</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Ej: Resumen final de Algoritmos" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="autor"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Autor</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Nombre del autor" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="descripcion"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Descripción</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      rows={4}
+                      placeholder="Breve descripción del contenido…"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="grid gap-5 sm:grid-cols-2">
+              <FormField
+                control={form.control}
+                name="tipo"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Tipo</FormLabel>
+                    <Select
+                      onValueChange={(v) => field.onChange(Number(v))}
+                      value={field.value ? String(field.value) : undefined}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Seleccioná" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {RESOURCE_TYPES.map((t, i) => (
+                          <SelectItem key={t} value={String(i + 1)}>
+                            {RESOURCE_TYPE_LABEL[t]}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="materia_id"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Materia</FormLabel>
+                    <Select
+                      onValueChange={(v) => field.onChange(Number(v))}
+                      value={field.value ? String(field.value) : undefined}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Seleccioná" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {mockMaterias.map((m) => (
+                          <SelectItem key={m.id} value={String(m.id)}>
+                            {m.nombre}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="año_academico"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Año académico</FormLabel>
+                    <FormControl>
+                      <Input placeholder="2025" maxLength={4} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label>Tags</Label>
+              <div className="flex gap-2">
+                <Input
+                  value={tagInput}
+                  onChange={(e) => setTagInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      addTag();
+                    }
+                  }}
+                  placeholder="Agregá una etiqueta y presioná Enter"
+                />
+                <Button type="button" variant="outline" onClick={addTag}>
+                  Añadir
+                </Button>
+              </div>
+              {tags.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {tags.map((t) => (
+                    <Badge key={t} variant="secondary" className="gap-1">
+                      {t}
+                      <button
+                        type="button"
+                        onClick={() => removeTag(t)}
+                        className="ml-0.5 rounded-full hover:bg-muted"
+                        aria-label={`Quitar ${t}`}
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </Badge>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <Button type="button" variant="ghost" onClick={onCancel}>
+                Cancelar
+              </Button>
+              <Button type="submit" disabled={submitting}>
+                {submitting ? submittingLabel : submitLabel}
+              </Button>
+            </div>
+          </form>
+        </Form>
+      </Card>
+    </>
+  );
+}
