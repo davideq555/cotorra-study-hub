@@ -15,6 +15,7 @@ import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { FormatViewer } from "@/components/resources/FormatViewer";
+import { ResourceInteractions } from "@/components/resources/ResourceInteractions";
 import { resources } from "@/lib/api/endpoints/resources";
 import {
   RESOURCE_FORMAT_LABEL,
@@ -98,6 +99,8 @@ function ResourceDetailPage() {
           </div>
 
           <FormatViewer resource={resource} />
+
+          <ResourceInteractions resourceId={resource.id} />
         </div>
 
         <aside className="space-y-4">
