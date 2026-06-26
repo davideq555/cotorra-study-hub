@@ -19,6 +19,7 @@ import { Route as RecursosSubirRouteImport } from './routes/recursos.subir'
 import { Route as RecursosIdRouteImport } from './routes/recursos.$id'
 import { Route as PerfilUsernameRouteImport } from './routes/perfil.$username'
 import { Route as AdminUsuariosRouteImport } from './routes/admin.usuarios'
+import { Route as RecursosIdEditarRouteImport } from './routes/recursos.$id.editar'
 
 const RegistroRoute = RegistroRouteImport.update({
   id: '/registro',
@@ -70,6 +71,11 @@ const AdminUsuariosRoute = AdminUsuariosRouteImport.update({
   path: '/admin/usuarios',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RecursosIdEditarRoute = RecursosIdEditarRouteImport.update({
+  id: '/editar',
+  path: '/editar',
+  getParentRoute: () => RecursosIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -79,9 +85,10 @@ export interface FileRoutesByFullPath {
   '/registro': typeof RegistroRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/perfil/$username': typeof PerfilUsernameRoute
-  '/recursos/$id': typeof RecursosIdRoute
+  '/recursos/$id': typeof RecursosIdRouteWithChildren
   '/recursos/subir': typeof RecursosSubirRoute
   '/recursos/': typeof RecursosIndexRoute
+  '/recursos/$id/editar': typeof RecursosIdEditarRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -90,9 +97,10 @@ export interface FileRoutesByTo {
   '/registro': typeof RegistroRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/perfil/$username': typeof PerfilUsernameRoute
-  '/recursos/$id': typeof RecursosIdRoute
+  '/recursos/$id': typeof RecursosIdRouteWithChildren
   '/recursos/subir': typeof RecursosSubirRoute
   '/recursos': typeof RecursosIndexRoute
+  '/recursos/$id/editar': typeof RecursosIdEditarRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -103,9 +111,10 @@ export interface FileRoutesById {
   '/registro': typeof RegistroRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/perfil/$username': typeof PerfilUsernameRoute
-  '/recursos/$id': typeof RecursosIdRoute
+  '/recursos/$id': typeof RecursosIdRouteWithChildren
   '/recursos/subir': typeof RecursosSubirRoute
   '/recursos/': typeof RecursosIndexRoute
+  '/recursos/$id/editar': typeof RecursosIdEditarRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -120,6 +129,7 @@ export interface FileRouteTypes {
     | '/recursos/$id'
     | '/recursos/subir'
     | '/recursos/'
+    | '/recursos/$id/editar'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -131,6 +141,7 @@ export interface FileRouteTypes {
     | '/recursos/$id'
     | '/recursos/subir'
     | '/recursos'
+    | '/recursos/$id/editar'
   id:
     | '__root__'
     | '/'
@@ -143,6 +154,7 @@ export interface FileRouteTypes {
     | '/recursos/$id'
     | '/recursos/subir'
     | '/recursos/'
+    | '/recursos/$id/editar'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -227,17 +239,36 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUsuariosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/recursos/$id/editar': {
+      id: '/recursos/$id/editar'
+      path: '/editar'
+      fullPath: '/recursos/$id/editar'
+      preLoaderRoute: typeof RecursosIdEditarRouteImport
+      parentRoute: typeof RecursosIdRoute
+    }
   }
 }
 
+interface RecursosIdRouteChildren {
+  RecursosIdEditarRoute: typeof RecursosIdEditarRoute
+}
+
+const RecursosIdRouteChildren: RecursosIdRouteChildren = {
+  RecursosIdEditarRoute: RecursosIdEditarRoute,
+}
+
+const RecursosIdRouteWithChildren = RecursosIdRoute._addFileChildren(
+  RecursosIdRouteChildren,
+)
+
 interface RecursosRouteChildren {
-  RecursosIdRoute: typeof RecursosIdRoute
+  RecursosIdRoute: typeof RecursosIdRouteWithChildren
   RecursosSubirRoute: typeof RecursosSubirRoute
   RecursosIndexRoute: typeof RecursosIndexRoute
 }
 
 const RecursosRouteChildren: RecursosRouteChildren = {
-  RecursosIdRoute: RecursosIdRoute,
+  RecursosIdRoute: RecursosIdRouteWithChildren,
   RecursosSubirRoute: RecursosSubirRoute,
   RecursosIndexRoute: RecursosIndexRoute,
 }
