@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as RegistroRouteImport } from './routes/registro'
+import { Route as RecursosRouteImport } from './routes/recursos'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as IndexRouteImport } from './routes/index'
@@ -20,6 +21,11 @@ import { Route as PerfilUsernameRouteImport } from './routes/perfil.$username'
 const RegistroRoute = RegistroRouteImport.update({
   id: '/registro',
   path: '/registro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecursosRoute = RecursosRouteImport.update({
+  id: '/recursos',
+  path: '/recursos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -38,14 +44,14 @@ const IndexRoute = IndexRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const RecursosIndexRoute = RecursosIndexRouteImport.update({
-  id: '/recursos/',
-  path: '/recursos/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => RecursosRoute,
 } as any)
 const RecursosIdRoute = RecursosIdRouteImport.update({
-  id: '/recursos/$id',
-  path: '/recursos/$id',
-  getParentRoute: () => rootRouteImport,
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => RecursosRoute,
 } as any)
 const PerfilUsernameRoute = PerfilUsernameRouteImport.update({
   id: '/perfil/$username',
@@ -57,6 +63,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
+  '/recursos': typeof RecursosRouteWithChildren
   '/registro': typeof RegistroRoute
   '/perfil/$username': typeof PerfilUsernameRoute
   '/recursos/$id': typeof RecursosIdRoute
@@ -76,6 +83,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
+  '/recursos': typeof RecursosRouteWithChildren
   '/registro': typeof RegistroRoute
   '/perfil/$username': typeof PerfilUsernameRoute
   '/recursos/$id': typeof RecursosIdRoute
@@ -87,6 +95,7 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/login'
+    | '/recursos'
     | '/registro'
     | '/perfil/$username'
     | '/recursos/$id'
@@ -105,6 +114,7 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/login'
+    | '/recursos'
     | '/registro'
     | '/perfil/$username'
     | '/recursos/$id'
@@ -115,10 +125,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DashboardRoute: typeof DashboardRoute
   LoginRoute: typeof LoginRoute
+  RecursosRoute: typeof RecursosRouteWithChildren
   RegistroRoute: typeof RegistroRoute
   PerfilUsernameRoute: typeof PerfilUsernameRoute
-  RecursosIdRoute: typeof RecursosIdRoute
-  RecursosIndexRoute: typeof RecursosIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -128,6 +137,13 @@ declare module '@tanstack/react-router' {
       path: '/registro'
       fullPath: '/registro'
       preLoaderRoute: typeof RegistroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recursos': {
+      id: '/recursos'
+      path: '/recursos'
+      fullPath: '/recursos'
+      preLoaderRoute: typeof RecursosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -153,17 +169,17 @@ declare module '@tanstack/react-router' {
     }
     '/recursos/': {
       id: '/recursos/'
-      path: '/recursos'
+      path: '/'
       fullPath: '/recursos/'
       preLoaderRoute: typeof RecursosIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof RecursosRoute
     }
     '/recursos/$id': {
       id: '/recursos/$id'
-      path: '/recursos/$id'
+      path: '/$id'
       fullPath: '/recursos/$id'
       preLoaderRoute: typeof RecursosIdRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof RecursosRoute
     }
     '/perfil/$username': {
       id: '/perfil/$username'
@@ -175,14 +191,27 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface RecursosRouteChildren {
+  RecursosIdRoute: typeof RecursosIdRoute
+  RecursosIndexRoute: typeof RecursosIndexRoute
+}
+
+const RecursosRouteChildren: RecursosRouteChildren = {
+  RecursosIdRoute: RecursosIdRoute,
+  RecursosIndexRoute: RecursosIndexRoute,
+}
+
+const RecursosRouteWithChildren = RecursosRoute._addFileChildren(
+  RecursosRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DashboardRoute: DashboardRoute,
   LoginRoute: LoginRoute,
+  RecursosRoute: RecursosRouteWithChildren,
   RegistroRoute: RegistroRoute,
   PerfilUsernameRoute: PerfilUsernameRoute,
-  RecursosIdRoute: RecursosIdRoute,
-  RecursosIndexRoute: RecursosIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
