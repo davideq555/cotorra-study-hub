@@ -1,0 +1,153 @@
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Search, Upload, LogOut, User as UserIcon } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { ThemeToggle } from "./ThemeToggle";
+import { useAuth } from "@/lib/auth/AuthContext";
+
+function CotorraLogo() {
+  return (
+    <Link to="/" className="flex items-center gap-2">
+      <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground font-bold">
+        C
+      </span>
+      <span className="font-display text-lg font-semibold tracking-tight">
+        Cotorra
+      </span>
+    </Link>
+  );
+}
+
+export function Navbar() {
+  const { isAuthenticated, user, logout } = useAuth();
+  const navigate = useNavigate();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [q, setQ] = useState("");
+
+  const onSearch = (e: FormEvent) => {
+    e.preventDefault();
+    navigate({ to: "/recursos", search: { q } as never });
+  };
+
+  const hideOnAuth = pathname === "/login" || pathname === "/registro";
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur">
+      <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4">
+        <CotorraLogo />
+
+        {!hideOnAuth && (
+          <form
+            onSubmit={onSearch}
+            className="relative ml-2 hidden flex-1 max-w-md md:block"
+          >
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Buscar apuntes, materias, autores…"
+              className="pl-9"
+            />
+          </form>
+        )}
+
+        <div className="ml-auto flex items-center gap-1">
+          {!hideOnAuth && (
+            <nav className="mr-2 hidden items-center gap-1 md:flex">
+              <Link
+                to="/recursos"
+                className="rounded-md px-3 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                Explorar
+              </Link>
+              {isAuthenticated && (
+                <Link
+                  to="/dashboard"
+                  className="rounded-md px-3 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  Dashboard
+                </Link>
+              )}
+            </nav>
+          )}
+
+          <ThemeToggle />
+
+          {isAuthenticated && user ? (
+            <>
+              <Button size="sm" className="hidden sm:inline-flex">
+                <Upload className="mr-1.5 h-4 w-4" />
+                Subir
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="rounded-full">
+                    <Avatar className="h-8 w-8">
+                      <AvatarFallback className="bg-primary-soft text-foreground text-sm">
+                        {user.fullName.slice(0, 1)}
+                      </AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuLabel>
+                    <div className="text-sm font-medium">{user.fullName}</div>
+                    <div className="text-xs text-muted-foreground">
+                      @{user.username}
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={() =>
+                      navigate({
+                        to: "/perfil/$username",
+                        params: { username: user.username },
+                      })
+                    }
+                  >
+                    <UserIcon className="mr-2 h-4 w-4" /> Mi perfil
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => navigate({ to: "/dashboard" })}
+                  >
+                    Dashboard
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={() => {
+                      logout();
+                      navigate({ to: "/" });
+                    }}
+                  >
+                    <LogOut className="mr-2 h-4 w-4" /> Cerrar sesión
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
+          ) : (
+            !hideOnAuth && (
+              <>
+                <Button asChild variant="ghost" size="sm">
+                  <Link to="/login">Ingresar</Link>
+                </Button>
+                <Button asChild size="sm">
+                  <Link to="/registro">Crear cuenta</Link>
+                </Button>
+              </>
+            )
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}

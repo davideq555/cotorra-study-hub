@@ -1,0 +1,57 @@
+import { apiFetch, delay, USE_MOCKS } from "../client";
+import { mockUsers } from "../mocks";
+import type { AuthSession, User } from "../types";
+
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+export interface RegisterInput {
+  fullName: string;
+  username: string;
+  email: string;
+  password: string;
+  career?: string;
+}
+
+export const auth = {
+  async login(input: LoginInput): Promise<AuthSession> {
+    if (USE_MOCKS) {
+      await delay(400);
+      const user = mockUsers[0];
+      return { token: `mock-token-${user.id}`, user };
+    }
+    return apiFetch<AuthSession>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+  },
+
+  async register(input: RegisterInput): Promise<AuthSession> {
+    if (USE_MOCKS) {
+      await delay(500);
+      const user: User = {
+        id: `u-${Date.now()}`,
+        username: input.username,
+        email: input.email,
+        fullName: input.fullName,
+        career: input.career,
+        joinedAt: new Date().toISOString(),
+      };
+      return { token: `mock-token-${user.id}`, user };
+    }
+    return apiFetch<AuthSession>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+  },
+
+  async me(): Promise<User> {
+    if (USE_MOCKS) {
+      await delay(150);
+      return mockUsers[0];
+    }
+    return apiFetch<User>("/auth/me");
+  },
+};
