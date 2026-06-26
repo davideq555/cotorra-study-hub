@@ -30,6 +30,39 @@ export const RESOURCE_TYPE_LABEL: Record<ResourceType, string> = {
   OTRO: "Otro",
 };
 
+export type ResourceFormat =
+  | "PDF"
+  | "DOCUMENTO"
+  | "PRESENTACION"
+  | "HOJA_CALCULO"
+  | "IMAGEN"
+  | "ENLACE"
+  | "ZIP";
+
+export interface ResourceFormatMeta {
+  nombre: ResourceFormat;
+  label: string;
+  extensiones: string | null;
+  mimeType: string | null;
+  esEnlace: boolean;
+}
+
+export const RESOURCE_FORMATS: ResourceFormatMeta[] = [
+  { nombre: "PDF", label: "PDF", extensiones: ".pdf,.PDF", mimeType: "application/pdf", esEnlace: false },
+  { nombre: "DOCUMENTO", label: "Documento", extensiones: ".doc,.docx,.odt", mimeType: "application/msword", esEnlace: false },
+  { nombre: "PRESENTACION", label: "Presentación", extensiones: ".ppt,.pptx,.odp", mimeType: "application/vnd.ms-powerpoint", esEnlace: false },
+  { nombre: "HOJA_CALCULO", label: "Hoja de cálculo", extensiones: ".xlsx,.xls,.csv,.ods", mimeType: "application/vnd.ms-excel", esEnlace: false },
+  { nombre: "IMAGEN", label: "Imagen", extensiones: ".jpg,.jpeg,.png,.gif,.webp", mimeType: "image/*", esEnlace: false },
+  { nombre: "ENLACE", label: "Enlace", extensiones: null, mimeType: null, esEnlace: true },
+  { nombre: "ZIP", label: "Archivo comprimido", extensiones: ".zip,.rar,.7z", mimeType: "application/zip", esEnlace: false },
+];
+
+export const RESOURCE_FORMAT_LABEL: Record<ResourceFormat, string> =
+  RESOURCE_FORMATS.reduce(
+    (acc, f) => ({ ...acc, [f.nombre]: f.label }),
+    {} as Record<ResourceFormat, string>,
+  );
+
 export interface User {
   id: string;
   username: string;
@@ -47,14 +80,17 @@ export interface Resource {
   title: string;
   description: string;
   type: ResourceType;
+  format: ResourceFormat;
   subject: string;
   career: string;
   year: number;
   author: Pick<User, "id" | "username" | "fullName" | "avatarUrl">;
   downloads: number;
   likes: number;
-  fileName: string;
-  fileSizeKb: number;
+  fileName?: string;
+  fileSizeKb?: number;
+  fileUrl?: string;
+  linkUrl?: string;
   createdAt: string;
 }
 
@@ -75,6 +111,7 @@ export interface Paginated<T> {
 export interface ResourceFilters {
   q?: string;
   type?: ResourceType;
+  format?: ResourceFormat;
   career?: string;
   subject?: string;
   year?: number;
