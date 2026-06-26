@@ -15,6 +15,7 @@ import { ThemeProvider } from "../lib/theme/ThemeProvider";
 import { AuthProvider } from "../lib/auth/AuthContext";
 import { Navbar } from "../components/layout/Navbar";
 import { Footer } from "../components/layout/Footer";
+import favicon from "../assets/favicon-32x32.png.asset.json";
 
 function NotFoundComponent() {
   return (
@@ -99,7 +100,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
-    links: [{ rel: "stylesheet", href: appCss }],
+    links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", type: "image/png", sizes: "32x32", href: favicon.url },
+      { rel: "shortcut icon", href: favicon.url },
+    ],
   }),
   shellComponent: RootShell,
   component: RootComponent,
