@@ -82,6 +82,7 @@ export interface User {
   bio?: string;
   avatarUrl?: string;
   career?: string;
+  careers?: string[];
   university?: string;
   joinedAt: string;
   role: UserRole;
