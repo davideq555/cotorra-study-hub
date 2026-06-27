@@ -90,6 +90,9 @@ function ResourceDetailPage() {
               <Badge variant="outline">
                 {RESOURCE_FORMAT_LABEL[resource.format]}
               </Badge>
+              <div className="ml-auto">
+                <ReportResourceDialog resourceId={resource.id} />
+              </div>
             </div>
             <h1 className="font-display text-2xl font-bold leading-tight sm:text-3xl">
               {resource.title}
