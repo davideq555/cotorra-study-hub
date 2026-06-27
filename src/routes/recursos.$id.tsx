@@ -16,6 +16,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { FormatViewer } from "@/components/resources/FormatViewer";
 import { ResourceInteractions } from "@/components/resources/ResourceInteractions";
+import { ReportResourceDialog } from "@/components/resources/ReportResourceDialog";
 import { resources } from "@/lib/api/endpoints/resources";
 import {
   RESOURCE_FORMAT_LABEL,
