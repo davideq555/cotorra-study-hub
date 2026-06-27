@@ -10,6 +10,18 @@ export interface UserListFilters {
   pageSize?: number;
 }
 
+export interface UpdateProfileInput {
+  fullName?: string;
+  bio?: string;
+  university?: string;
+  careers?: string[];
+}
+
+export interface ChangePasswordInput {
+  currentPassword: string;
+  newPassword: string;
+}
+
 export const users = {
   async getProfile(username: string): Promise<User | undefined> {
     if (USE_MOCKS) {
@@ -17,6 +29,45 @@ export const users = {
       return mockUsers.find((u) => u.username === username) ?? mockUsers[0];
     }
     return apiFetch<User>(`/users/${username}`);
+  },
+
+  async updateProfile(username: string, input: UpdateProfileInput): Promise<User> {
+    if (USE_MOCKS) {
+      await delay(300);
+      const u = mockUsers.find((x) => x.username === username);
+      if (!u) throw new Error("Usuario no encontrado");
+      Object.assign(u, input);
+      return u;
+    }
+    return apiFetch<User>(`/users/${username}`, {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    });
+  },
+
+  async changePassword(input: ChangePasswordInput): Promise<void> {
+    if (USE_MOCKS) {
+      await delay(400);
+      if (input.currentPassword.length < 4)
+        throw new Error("Contraseña actual incorrecta");
+      return;
+    }
+    await apiFetch<void>("/auth/password", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+  },
+
+  async requestRole(role: UserRole, reason: string): Promise<void> {
+    if (USE_MOCKS) {
+      await delay(400);
+      if (!reason.trim()) throw new Error("Contanos por qué solicitás el rol");
+      return;
+    }
+    await apiFetch<void>("/users/role-request", {
+      method: "POST",
+      body: JSON.stringify({ role, reason }),
+    });
   },
 
   async stats(username: string): Promise<UserStats> {
