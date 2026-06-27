@@ -174,4 +174,18 @@ export const interactions = {
       body: JSON.stringify({ stars }),
     });
   },
+
+  async reportResource(
+    resourceId: string,
+    payload: { reason: string; detail?: string },
+  ): Promise<{ ok: true }> {
+    if (USE_MOCKS) {
+      await delay(180);
+      return { ok: true };
+    }
+    return apiFetch<{ ok: true }>(`/resources/${resourceId}/report`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
 };

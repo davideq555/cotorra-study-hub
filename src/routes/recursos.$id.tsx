@@ -16,6 +16,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { FormatViewer } from "@/components/resources/FormatViewer";
 import { ResourceInteractions } from "@/components/resources/ResourceInteractions";
+import { ReportResourceDialog } from "@/components/resources/ReportResourceDialog";
 import { resources } from "@/lib/api/endpoints/resources";
 import {
   RESOURCE_FORMAT_LABEL,
@@ -89,6 +90,9 @@ function ResourceDetailPage() {
               <Badge variant="outline">
                 {RESOURCE_FORMAT_LABEL[resource.format]}
               </Badge>
+              <div className="ml-auto">
+                <ReportResourceDialog resourceId={resource.id} />
+              </div>
             </div>
             <h1 className="font-display text-2xl font-bold leading-tight sm:text-3xl">
               {resource.title}
