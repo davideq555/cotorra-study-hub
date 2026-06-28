@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { resources } from "@/lib/api/endpoints/resources";
 import { users } from "@/lib/api/endpoints/users";
+import { interactions } from "@/lib/api/endpoints/interactions";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
