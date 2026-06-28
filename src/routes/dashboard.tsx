@@ -102,7 +102,7 @@ function DashboardPage() {
         <Tabs defaultValue="mine">
           <TabsList>
             <TabsTrigger value="mine">Mis recursos</TabsTrigger>
-            <TabsTrigger value="saved" className="whitespace-pre-wrap">Favoritos{"\n\n"}</TabsTrigger>
+            <TabsTrigger value="saved">Favoritos</TabsTrigger>
           </TabsList>
           <TabsContent value="mine" className="mt-4">
             <ResourceGrid items={myResources ?? []} owner />
