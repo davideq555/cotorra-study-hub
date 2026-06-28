@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { resources } from "@/lib/api/endpoints/resources";
 import { users } from "@/lib/api/endpoints/users";
+import { interactions } from "@/lib/api/endpoints/interactions";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -45,6 +46,11 @@ function DashboardPage() {
     queryKey: ["resources", "byUser", username],
     queryFn: () => resources.byUser(username!),
     enabled: Boolean(username),
+  });
+  const { data: savedResources } = useQuery({
+    queryKey: ["favorites", "list", user?.id],
+    queryFn: () => interactions.listFavorites(user!.id),
+    enabled: Boolean(user?.id),
   });
 
   if (!user) return null;
@@ -102,15 +108,19 @@ function DashboardPage() {
             <ResourceGrid items={myResources ?? []} owner />
           </TabsContent>
           <TabsContent value="saved" className="mt-4">
-            <div className="rounded-xl border border-dashed border-border bg-muted/30 py-16 text-center text-sm text-muted-foreground">
-              Todavía no guardaste recursos.{" "}
-              <Link
-                to="/recursos"
-                className="font-medium text-primary hover:underline"
-              >
-                Explorar
-              </Link>
-            </div>
+            {savedResources && savedResources.length > 0 ? (
+              <ResourceGrid items={savedResources} />
+            ) : (
+              <div className="rounded-xl border border-dashed border-border bg-muted/30 py-16 text-center text-sm text-muted-foreground">
+                Todavía no guardaste recursos.{" "}
+                <Link
+                  to="/recursos"
+                  className="font-medium text-primary hover:underline"
+                >
+                  Explorar
+                </Link>
+              </div>
+            )}
           </TabsContent>
         </Tabs>
       </div>

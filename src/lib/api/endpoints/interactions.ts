@@ -1,5 +1,6 @@
 import { apiFetch, delay, USE_MOCKS } from "../client";
-import { mockUsers } from "../mocks";
+import { mockUsers, mockResources } from "../mocks";
+import type { Resource } from "../types";
 
 export interface Comment {
   id: string;
@@ -85,6 +86,19 @@ export const interactions = {
       `/resources/${resourceId}/favorite`,
       { method: "POST" },
     );
+  },
+
+  async listFavorites(userId: string | null): Promise<Resource[]> {
+    if (!userId) return [];
+    if (USE_MOCKS) {
+      await delay(150);
+      const prefix = `${userId}:`;
+      const ids = Array.from(favorites)
+        .filter((k) => k.startsWith(prefix))
+        .map((k) => k.slice(prefix.length));
+      return mockResources.filter((r) => ids.includes(r.id));
+    }
+    return apiFetch<Resource[]>(`/users/me/favorites`);
   },
 
   async listComments(resourceId: string): Promise<Comment[]> {
