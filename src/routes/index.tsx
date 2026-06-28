@@ -70,7 +70,7 @@ function Landing() {
           </Badge>
           <h1 className="mx-auto max-w-3xl font-display text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
             El lugar donde los estudiantes{" "}
-            <span className="text-primary">comparten lo que saben</span>
+            <span className="text-primary">comparten </span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-base text-muted-foreground sm:text-lg">
             Apuntes, resúmenes, TPs, exámenes y tesis. Buscá por materia o
