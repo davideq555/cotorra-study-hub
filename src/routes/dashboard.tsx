@@ -108,15 +108,19 @@ function DashboardPage() {
             <ResourceGrid items={myResources ?? []} owner />
           </TabsContent>
           <TabsContent value="saved" className="mt-4">
-            <div className="rounded-xl border border-dashed border-border bg-muted/30 py-16 text-center text-sm text-muted-foreground">
-              Todavía no guardaste recursos.{" "}
-              <Link
-                to="/recursos"
-                className="font-medium text-primary hover:underline"
-              >
-                Explorar
-              </Link>
-            </div>
+            {savedResources && savedResources.length > 0 ? (
+              <ResourceGrid items={savedResources} />
+            ) : (
+              <div className="rounded-xl border border-dashed border-border bg-muted/30 py-16 text-center text-sm text-muted-foreground">
+                Todavía no guardaste recursos.{" "}
+                <Link
+                  to="/recursos"
+                  className="font-medium text-primary hover:underline"
+                >
+                  Explorar
+                </Link>
+              </div>
+            )}
           </TabsContent>
         </Tabs>
       </div>
