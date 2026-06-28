@@ -88,6 +88,19 @@ export const interactions = {
     );
   },
 
+  async listFavorites(userId: string | null): Promise<Resource[]> {
+    if (!userId) return [];
+    if (USE_MOCKS) {
+      await delay(150);
+      const prefix = `${userId}:`;
+      const ids = Array.from(favorites)
+        .filter((k) => k.startsWith(prefix))
+        .map((k) => k.slice(prefix.length));
+      return mockResources.filter((r) => ids.includes(r.id));
+    }
+    return apiFetch<Resource[]>(`/users/me/favorites`);
+  },
+
   async listComments(resourceId: string): Promise<Comment[]> {
     if (USE_MOCKS) {
       await delay(150);
