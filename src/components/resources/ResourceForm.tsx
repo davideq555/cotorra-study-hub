@@ -106,6 +106,8 @@ export function ResourceForm({
   const [tags, setTags] = useState<string[]>(initial?.tags ?? []);
   const [tagInput, setTagInput] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [pendingValues, setPendingValues] = useState<ResourceFormValues | null>(null);
 
   const form = useForm<ResourceFormValues>({
     resolver: zodResolver(schema),
@@ -135,11 +137,20 @@ export function ResourceForm({
 
   const removeTag = (t: string) => setTags(tags.filter((x) => x !== t));
 
-  const handleSubmit = async (values: ResourceFormValues) => {
+  const handleSubmit = (values: ResourceFormValues) => {
     if (values.mode === "file" && fileRequired && !file) {
       form.setError("root", { message: "Adjuntá un archivo" });
       return;
     }
+    form.clearErrors("root");
+    setPendingValues(values);
+    setConfirmOpen(true);
+  };
+
+  const confirmSubmit = async () => {
+    if (!pendingValues) return;
+    const values = pendingValues;
+    setConfirmOpen(false);
     setSubmitting(true);
     try {
       await onSubmit(
@@ -157,6 +168,7 @@ export function ResourceForm({
       );
     } finally {
       setSubmitting(false);
+      setPendingValues(null);
     }
   };
 
