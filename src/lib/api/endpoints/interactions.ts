@@ -1,5 +1,6 @@
 import { apiFetch, delay, USE_MOCKS } from "../client";
-import { mockUsers } from "../mocks";
+import { mockUsers, mockResources } from "../mocks";
+import type { Resource } from "../types";
 
 export interface Comment {
   id: string;
