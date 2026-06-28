@@ -411,6 +411,57 @@ export function ResourceForm({
           </form>
         </Form>
       </Card>
+
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmar publicación</AlertDialogTitle>
+            <AlertDialogDescription>
+              Revisá los datos antes de continuar. Una vez confirmado, el recurso
+              se enviará.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {pendingValues && (
+            <div className="space-y-1.5 rounded-md border border-border bg-muted/30 p-3 text-sm">
+              <div><span className="text-muted-foreground">Título: </span><span className="font-medium">{pendingValues.titulo}</span></div>
+              <div><span className="text-muted-foreground">Autor: </span>{pendingValues.autor}</div>
+              <div>
+                <span className="text-muted-foreground">Tipo: </span>
+                {RESOURCE_TYPE_LABEL[RESOURCE_TYPES[(pendingValues.tipo ?? 1) - 1]] ?? "—"}
+              </div>
+              <div>
+                <span className="text-muted-foreground">Materia: </span>
+                {mockMaterias.find((m) => m.id === pendingValues.materia_id)?.nombre ?? "—"}
+              </div>
+              <div><span className="text-muted-foreground">Año: </span>{pendingValues.año_academico}</div>
+              {pendingValues.mode === "file" ? (
+                <div>
+                  <span className="text-muted-foreground">Archivo: </span>
+                  {file?.name ?? "(sin cambios)"}
+                </div>
+              ) : (
+                <div className="break-all">
+                  <span className="text-muted-foreground">URL: </span>
+                  {pendingValues.url_externa}
+                </div>
+              )}
+              {tags.length > 0 && (
+                <div>
+                  <span className="text-muted-foreground">Tags: </span>
+                  {tags.join(", ")}
+                </div>
+              )}
+            </div>
+          )}
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={submitting}>Revisar</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmSubmit} disabled={submitting}>
+              {submitting ? submittingLabel : "Confirmar"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
+
