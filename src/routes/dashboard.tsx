@@ -47,6 +47,11 @@ function DashboardPage() {
     queryFn: () => resources.byUser(username!),
     enabled: Boolean(username),
   });
+  const { data: savedResources } = useQuery({
+    queryKey: ["favorites", "list", user?.id],
+    queryFn: () => interactions.listFavorites(user!.id),
+    enabled: Boolean(user?.id),
+  });
 
   if (!user) return null;
 
