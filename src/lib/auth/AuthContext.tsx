@@ -60,6 +60,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(session.user);
   }, []);
 
+  const loginWithGoogle = useCallback(async (credential: string) => {
+    const session = await authApi.loginWithGoogle({ credential });
+    setToken(session.token);
+    setTokenState(session.token);
+    setUser(session.user);
+  }, []);
+
   const logout = useCallback(() => {
     setToken(null);
     setTokenState(null);
