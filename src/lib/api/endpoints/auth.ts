@@ -15,6 +15,10 @@ export interface RegisterInput {
   career?: string;
 }
 
+export interface GoogleLoginInput {
+  credential: string;
+}
+
 export const auth = {
   async login(input: LoginInput): Promise<AuthSession> {
     if (USE_MOCKS) {
