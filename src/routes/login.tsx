@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { GoogleAuthButton, AuthDivider } from "@/components/auth/GoogleAuthButton";
 
 const schema = z.object({
   email: z.string().email("Email inválido"),
@@ -52,7 +53,13 @@ function LoginPage() {
           Accedé con tu cuenta de Cotorra.
         </p>
 
-        <form onSubmit={form.handleSubmit(onSubmit)} className="mt-6 space-y-4">
+        <div className="mt-6">
+          <GoogleAuthButton />
+        </div>
+        <AuthDivider label="o con email" />
+
+
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <Input

@@ -15,6 +15,10 @@ export interface RegisterInput {
   career?: string;
 }
 
+export interface GoogleLoginInput {
+  credential: string;
+}
+
 export const auth = {
   async login(input: LoginInput): Promise<AuthSession> {
     if (USE_MOCKS) {
@@ -44,6 +48,40 @@ export const auth = {
       return { token: `mock-token-${user.id}`, user };
     }
     return apiFetch<AuthSession>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+  },
+
+  async loginWithGoogle(input: GoogleLoginInput): Promise<AuthSession> {
+    if (USE_MOCKS) {
+      await delay(400);
+      // Decodificar el JWT de Google para tomar email/nombre/picture.
+      let payload: { email?: string; name?: string; sub?: string } = {};
+      try {
+        const [, body] = input.credential.split(".");
+        payload = JSON.parse(
+          atob(body.replace(/-/g, "+").replace(/_/g, "/")),
+        );
+      } catch {
+        // ignore
+      }
+      const existing = mockUsers.find((u) => u.email === payload.email);
+      const user: User =
+        existing ?? {
+          id: `u-g-${payload.sub ?? Date.now()}`,
+          username:
+            payload.email?.split("@")[0]?.replace(/[^a-z0-9._-]/gi, "") ??
+            "google.user",
+          email: payload.email ?? "google@cotorra.app",
+          fullName: payload.name ?? "Usuario de Google",
+          joinedAt: new Date().toISOString(),
+          role: "alumno",
+          verified: true,
+        };
+      return { token: `mock-google-token-${user.id}`, user };
+    }
+    return apiFetch<AuthSession>("/auth/google", {
       method: "POST",
       body: JSON.stringify(input),
     });
