@@ -53,8 +53,11 @@ function LoginPage() {
           Accedé con tu cuenta de Cotorra.
         </p>
 
-        <GoogleAuthButton />
+        <div className="mt-6">
+          <GoogleAuthButton />
+        </div>
         <AuthDivider label="o con email" />
+
 
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
