@@ -18,6 +18,10 @@ import { AuthProvider } from "../lib/auth/AuthContext";
 import { Navbar } from "../components/layout/Navbar";
 import { Footer } from "../components/layout/Footer";
 import favicon from "../assets/favicon-32x32.png.asset.json";
+import { GoogleOAuthProvider } from "@react-oauth/google";
+
+const GOOGLE_CLIENT_ID =
+  (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) ?? "";
 
 function NotFoundComponent() {
   return (
