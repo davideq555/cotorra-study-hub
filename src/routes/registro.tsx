@@ -69,7 +69,12 @@ function RegisterPage() {
           Es gratis y solo tarda un minuto.
         </p>
 
-        <form onSubmit={form.handleSubmit(onSubmit)} className="mt-6 space-y-4">
+        <div className="mt-6">
+          <GoogleAuthButton />
+        </div>
+        <AuthDivider label="o con email" />
+
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="fullName">Nombre completo</Label>
             <Input id="fullName" {...form.register("fullName")} />
