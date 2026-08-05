@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "sdk_version": "0.26.1",
+  "path": "/mcp",
+  "auth": {
+    "type": "none"
+  },
+  "mcp": {
+    "server": {
+      "name": "cotorra-study-hub",
+      "version": "0.1.0",
+      "title": "Cotorra Study Hub"
+    },
+    "tools": [
+      {
+        "name": "search_resources",
+        "title": "Buscar recursos",
+        "description": "Busca recursos académicos publicados en Cotorra (apuntes, TPs, exámenes, tesis) por texto, tipo, formato, carrera, materia o año.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "q": {
+              "type": "string",
+              "description": "Texto libre: título, materia o autor."
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "APUNTE",
+                "TP",
+                "MANUAL",
+                "TESIS",
+                "EXAMEN",
+                "PRESENTACION",
+                "MODELO",
+                "OTRO"
+              ]
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "PDF",
+                "DOCUMENTO",
+                "PRESENTACION",
+                "HOJA_CALCULO",
+                "IMAGEN",
+                "ENLACE",
+                "ZIP"
+              ]
+            },
+            "career": {
+              "type": "string",
+              "description": "Carrera exacta, ej. 'Medicina'."
+            },
+            "subject": {
+              "type": "string",
+              "description": "Materia exacta, ej. 'Anatomía'."
+            },
+            "year": {
+              "type": "number",
+              "description": "Año académico, ej. 2024."
+            },
+            "sort": {
+              "type": "string",
+              "enum": [
+                "recent",
+                "popular",
+                "downloads"
+              ]
+            },
+            "page": {
+              "type": "number"
+            },
+            "pageSize": {
+              "type": "number",
+              "description": "Máximo 50. Por defecto 12."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_resource",
+        "title": "Ver recurso",
+        "description": "Devuelve el detalle completo de un recurso académico de Cotorra a partir de su id.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "Id del recurso, ej. 'r3'."
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_user_resources",
+        "title": "Recursos de un usuario",
+        "description": "Lista los recursos publicados por un usuario de Cotorra según su nombre de usuario.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "username": {
+              "type": "string",
+              "description": "Nombre de usuario, ej. 'lucia.dev'."
+            }
+          },
+          "required": [
+            "username"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_catalog",
+        "title": "Catálogo de Cotorra",
+        "description": "Lista las carreras, materias, tipos y formatos disponibles en Cotorra, útil para filtrar búsquedas de recursos.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "career": {
+              "type": "string",
+              "description": "Filtra las materias por carrera exacta."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
