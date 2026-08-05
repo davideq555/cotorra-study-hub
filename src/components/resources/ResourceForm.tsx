@@ -252,7 +252,47 @@ export function ResourceForm({
                 name="url_externa"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>URL externa</FormLabel>
+                    <div className="flex items-center gap-1.5">
+                      <FormLabel>URL externa</FormLabel>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <button
+                            type="button"
+                            aria-label="Ver sitios permitidos"
+                            className="text-muted-foreground transition hover:text-foreground"
+                          >
+                            <HelpCircle className="h-4 w-4" />
+                          </button>
+                        </PopoverTrigger>
+                        <PopoverContent align="start" className="w-80 p-0">
+                          <div className="border-b border-border px-4 py-3">
+                            <p className="text-sm font-medium">Sitios permitidos</p>
+                            <p className="text-xs text-muted-foreground">
+                              Solo se aceptan enlaces de estos dominios.
+                            </p>
+                          </div>
+                          <ScrollArea className="h-64">
+                            <div className="space-y-3 px-4 py-3">
+                              {ALLOWED_DOMAIN_GROUPS.map((g) => (
+                                <div key={g.label}>
+                                  <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                    {g.label}
+                                  </p>
+                                  <div className="flex flex-wrap gap-1">
+                                    {g.domains.map((d) => (
+                                      <Badge key={d} variant="secondary" className="font-normal">
+                                        {d}
+                                      </Badge>
+                                    ))}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </ScrollArea>
+                        </PopoverContent>
+                      </Popover>
+                    </div>
+
                     <FormControl>
                       <Input placeholder="https://ejemplo.com/recurso" {...field} />
                     </FormControl>
