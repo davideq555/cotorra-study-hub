@@ -2,7 +2,7 @@ import { useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FileUp, Link2, Upload, X } from "lucide-react";
+import { FileUp, HelpCircle, Link2, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -36,6 +36,14 @@ import {
 } from "@/components/ui/form";
 import { RESOURCE_TYPES, RESOURCE_TYPE_LABEL } from "@/lib/api/types";
 import { mockMaterias } from "@/lib/api/mocks";
+import { ALLOWED_DOMAIN_GROUPS, isAllowedUrl } from "@/lib/allowed-domains";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { ScrollArea } from "@/components/ui/scroll-area";
+
 
 const baseSchema = {
   titulo: z.string().trim().min(3, "Mínimo 3 caracteres").max(150),
@@ -57,6 +65,8 @@ const linkSchema = z.object({
   ...baseSchema,
   url_externa: z.string().trim().url("URL inválida"),
 });
+
+
 
 const schema = z.discriminatedUnion("mode", [fileSchema, linkSchema]);
 export type ResourceFormValues = z.infer<typeof schema>;
@@ -142,10 +152,17 @@ export function ResourceForm({
       form.setError("root", { message: "Adjuntá un archivo" });
       return;
     }
+    if (values.mode === "link" && !isAllowedUrl(values.url_externa)) {
+      form.setError("url_externa", {
+        message: "Ese sitio no está permitido. Mirá la lista de sitios admitidos.",
+      });
+      return;
+    }
     form.clearErrors("root");
     setPendingValues(values);
     setConfirmOpen(true);
   };
+
 
   const confirmSubmit = async () => {
     if (!pendingValues) return;
@@ -235,7 +252,47 @@ export function ResourceForm({
                 name="url_externa"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>URL externa</FormLabel>
+                    <div className="flex items-center gap-1.5">
+                      <FormLabel>URL externa</FormLabel>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <button
+                            type="button"
+                            aria-label="Ver sitios permitidos"
+                            className="text-muted-foreground transition hover:text-foreground"
+                          >
+                            <HelpCircle className="h-4 w-4" />
+                          </button>
+                        </PopoverTrigger>
+                        <PopoverContent align="start" className="w-80 p-0">
+                          <div className="border-b border-border px-4 py-3">
+                            <p className="text-sm font-medium">Sitios permitidos</p>
+                            <p className="text-xs text-muted-foreground">
+                              Solo se aceptan enlaces de estos dominios.
+                            </p>
+                          </div>
+                          <ScrollArea className="h-64">
+                            <div className="space-y-3 px-4 py-3">
+                              {ALLOWED_DOMAIN_GROUPS.map((g) => (
+                                <div key={g.label}>
+                                  <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                    {g.label}
+                                  </p>
+                                  <div className="flex flex-wrap gap-1">
+                                    {g.domains.map((d) => (
+                                      <Badge key={d} variant="secondary" className="font-normal">
+                                        {d}
+                                      </Badge>
+                                    ))}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </ScrollArea>
+                        </PopoverContent>
+                      </Popover>
+                    </div>
+
                     <FormControl>
                       <Input placeholder="https://ejemplo.com/recurso" {...field} />
                     </FormControl>
