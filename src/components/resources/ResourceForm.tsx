@@ -36,6 +36,14 @@ import {
 } from "@/components/ui/form";
 import { RESOURCE_TYPES, RESOURCE_TYPE_LABEL } from "@/lib/api/types";
 import { mockMaterias } from "@/lib/api/mocks";
+import { ALLOWED_DOMAIN_GROUPS, isAllowedUrl } from "@/lib/allowed-domains";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { ScrollArea } from "@/components/ui/scroll-area";
+
 
 const baseSchema = {
   titulo: z.string().trim().min(3, "Mínimo 3 caracteres").max(150),
