@@ -144,10 +144,17 @@ export function ResourceForm({
       form.setError("root", { message: "Adjuntá un archivo" });
       return;
     }
+    if (values.mode === "link" && !isAllowedUrl(values.url_externa)) {
+      form.setError("url_externa", {
+        message: "Ese sitio no está permitido. Mirá la lista de sitios admitidos.",
+      });
+      return;
+    }
     form.clearErrors("root");
     setPendingValues(values);
     setConfirmOpen(true);
   };
+
 
   const confirmSubmit = async () => {
     if (!pendingValues) return;
