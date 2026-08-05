@@ -55,12 +55,9 @@ const fileSchema = z.object({
 const linkSchema = z.object({
   mode: z.literal("link"),
   ...baseSchema,
-  url_externa: z
-    .string()
-    .trim()
-    .url("URL inválida")
-    .refine(isAllowedUrl, "Ese sitio no está permitido. Mirá la lista de sitios admitidos."),
+  url_externa: z.string().trim().url("URL inválida"),
 });
+
 
 
 const schema = z.discriminatedUnion("mode", [fileSchema, linkSchema]);
