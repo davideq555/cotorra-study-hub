@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ThemeToggle } from "./ThemeToggle";
+import { NotificationsBell } from "./NotificationsBell";
 import { useAuth } from "@/lib/auth/AuthContext";
 import logotipo from "@/assets/logotipo.png.asset.json";
 
@@ -84,6 +85,7 @@ export function Navbar() {
 
           {isAuthenticated && user ? (
             <>
+              <NotificationsBell />
               <Button asChild size="sm" className="hidden sm:inline-flex">
                 <Link to="/recursos/subir">
                   <Upload className="mr-1.5 h-4 w-4" />
