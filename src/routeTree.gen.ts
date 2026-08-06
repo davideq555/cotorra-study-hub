@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as RegistroRouteImport } from './routes/registro'
 import { Route as RecursosRouteImport } from './routes/recursos'
+import { Route as NotificacionesRouteImport } from './routes/notificaciones'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as IndexRouteImport } from './routes/index'
@@ -29,6 +30,11 @@ const RegistroRoute = RegistroRouteImport.update({
 const RecursosRoute = RecursosRouteImport.update({
   id: '/recursos',
   path: '/recursos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificacionesRoute = NotificacionesRouteImport.update({
+  id: '/notificaciones',
+  path: '/notificaciones',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -81,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
+  '/notificaciones': typeof NotificacionesRoute
   '/recursos': typeof RecursosRouteWithChildren
   '/registro': typeof RegistroRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
@@ -94,6 +101,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
+  '/notificaciones': typeof NotificacionesRoute
   '/registro': typeof RegistroRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/perfil/$username': typeof PerfilUsernameRoute
@@ -107,6 +115,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
+  '/notificaciones': typeof NotificacionesRoute
   '/recursos': typeof RecursosRouteWithChildren
   '/registro': typeof RegistroRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
@@ -122,6 +131,7 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/login'
+    | '/notificaciones'
     | '/recursos'
     | '/registro'
     | '/admin/usuarios'
@@ -135,6 +145,7 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/login'
+    | '/notificaciones'
     | '/registro'
     | '/admin/usuarios'
     | '/perfil/$username'
@@ -147,6 +158,7 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/login'
+    | '/notificaciones'
     | '/recursos'
     | '/registro'
     | '/admin/usuarios'
@@ -161,6 +173,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DashboardRoute: typeof DashboardRoute
   LoginRoute: typeof LoginRoute
+  NotificacionesRoute: typeof NotificacionesRoute
   RecursosRoute: typeof RecursosRouteWithChildren
   RegistroRoute: typeof RegistroRoute
   AdminUsuariosRoute: typeof AdminUsuariosRoute
@@ -181,6 +194,13 @@ declare module '@tanstack/react-router' {
       path: '/recursos'
       fullPath: '/recursos'
       preLoaderRoute: typeof RecursosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notificaciones': {
+      id: '/notificaciones'
+      path: '/notificaciones'
+      fullPath: '/notificaciones'
+      preLoaderRoute: typeof NotificacionesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -281,6 +301,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DashboardRoute: DashboardRoute,
   LoginRoute: LoginRoute,
+  NotificacionesRoute: NotificacionesRoute,
   RecursosRoute: RecursosRouteWithChildren,
   RegistroRoute: RegistroRoute,
   AdminUsuariosRoute: AdminUsuariosRoute,
@@ -289,13 +310,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

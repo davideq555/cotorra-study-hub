@@ -84,6 +84,7 @@ export function Navbar() {
 
           {isAuthenticated && user ? (
             <>
+              <NotificationsBell />
               <Button asChild size="sm" className="hidden sm:inline-flex">
                 <Link to="/recursos/subir">
                   <Upload className="mr-1.5 h-4 w-4" />
