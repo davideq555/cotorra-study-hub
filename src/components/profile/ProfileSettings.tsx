@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Plus, X } from "lucide-react";
+import { Paperclip, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -230,15 +230,27 @@ function RoleRequestForm({ currentRole }: { currentRole: UserRole }) {
     USER_ROLES.find((r) => r !== currentRole && r !== "admin") ?? "docente",
   );
   const [reason, setReason] = useState("");
+  const [file, setFile] = useState<File | null>(null);
 
   const mutation = useMutation({
-    mutationFn: () => users.requestRole(role, reason),
+    mutationFn: () => users.requestRole(role, reason, file),
     onSuccess: () => {
       toast.success("Solicitud enviada. Te avisamos cuando se revise.");
       setReason("");
+      setFile(null);
     },
     onError: (e: Error) => toast.error(e.message),
   });
+
+  const MAX_MB = 10;
+
+  const onFileChange = (f: File | null) => {
+    if (f && f.size > MAX_MB * 1024 * 1024) {
+      toast.error(`El archivo supera los ${MAX_MB} MB`);
+      return;
+    }
+    setFile(f);
+  };
 
   return (
     <Section
@@ -269,6 +281,41 @@ function RoleRequestForm({ currentRole }: { currentRole: UserRole }) {
           value={reason}
           onChange={(e) => setReason(e.target.value)}
         />
+      </div>
+      <div className="grid gap-2">
+        <Label htmlFor="role-file">
+          Documento de respaldo{" "}
+          <span className="text-muted-foreground">(opcional)</span>
+        </Label>
+        <Input
+          id="role-file"
+          type="file"
+          accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+          onChange={(e) => onFileChange(e.target.files?.[0] ?? null)}
+        />
+        <p className="text-xs text-muted-foreground">
+          Adjuntá constancia, credencial o certificado que valide tu rol. PDF o
+          imagen, hasta {MAX_MB} MB.
+        </p>
+        {file && (
+          <div className="flex items-center justify-between rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm">
+            <span className="flex items-center gap-2 truncate">
+              <Paperclip className="h-4 w-4 shrink-0" />
+              <span className="truncate">{file.name}</span>
+              <span className="text-muted-foreground">
+                ({Math.round(file.size / 1024)} KB)
+              </span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setFile(null)}
+              className="rounded-full p-1 hover:bg-background"
+              aria-label="Quitar archivo"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
       </div>
       <Button onClick={() => mutation.mutate()} disabled={mutation.isPending}>
         {mutation.isPending ? "Enviando…" : "Enviar solicitud"}
