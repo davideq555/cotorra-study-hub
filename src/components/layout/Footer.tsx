@@ -24,10 +24,12 @@ export function Footer() {
         <div>
           <h4 className="text-sm font-semibold">Comunidad</h4>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+            <li><Link to="/faq" className="hover:text-foreground">Preguntas frecuentes</Link></li>
             <li>Reglas</li>
             <li>Guía de contribución</li>
           </ul>
         </div>
+
         <div>
           <h4 className="text-sm font-semibold">Legal</h4>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
