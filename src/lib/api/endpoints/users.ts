@@ -58,10 +58,18 @@ export const users = {
     });
   },
 
-  async requestRole(role: UserRole, reason: string): Promise<void> {
+  async requestRole(role: UserRole, reason: string, file?: File | null): Promise<void> {
     if (USE_MOCKS) {
       await delay(400);
       if (!reason.trim()) throw new Error("Contanos por qué solicitás el rol");
+      return;
+    }
+    if (file) {
+      const fd = new FormData();
+      fd.append("role", role);
+      fd.append("reason", reason);
+      fd.append("file", file);
+      await apiFetch<void>("/users/role-request", { method: "POST", body: fd });
       return;
     }
     await apiFetch<void>("/users/role-request", {
