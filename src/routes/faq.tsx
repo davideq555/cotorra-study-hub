@@ -52,7 +52,7 @@ const faqs = [
   },
   {
     q: "¿Cuáles son los costos de uso?",
-    a: "Usar Cotorra es gratis: crear tu cuenta, explorar, descargar y publicar recursos no tiene costo. La plataforma se sostiene con el aporte de la comunidad.",
+    a: "Usar Cotorra es gratis: crear tu cuenta, explorar, descargar y publicar recursos no tiene costo. La plataforma se sostiene con el aporte de la comunidad a traves de donaciones.",
   },
   {
     q: "¿Qué contenido se puede publicar?",
