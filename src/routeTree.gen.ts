@@ -21,6 +21,7 @@ import { Route as RecursosSubirRouteImport } from './routes/recursos.subir'
 import { Route as RecursosIdRouteImport } from './routes/recursos.$id'
 import { Route as PerfilUsernameRouteImport } from './routes/perfil.$username'
 import { Route as AdminUsuariosRouteImport } from './routes/admin.usuarios'
+import { Route as AdminRecursosRouteImport } from './routes/admin.recursos'
 import { Route as RecursosIdEditarRouteImport } from './routes/recursos.$id.editar'
 
 const RegistroRoute = RegistroRouteImport.update({
@@ -83,6 +84,11 @@ const AdminUsuariosRoute = AdminUsuariosRouteImport.update({
   path: '/admin/usuarios',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRecursosRoute = AdminRecursosRouteImport.update({
+  id: '/admin/recursos',
+  path: '/admin/recursos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RecursosIdEditarRoute = RecursosIdEditarRouteImport.update({
   id: '/editar',
   path: '/editar',
@@ -97,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/notificaciones': typeof NotificacionesRoute
   '/recursos': typeof RecursosRouteWithChildren
   '/registro': typeof RegistroRoute
+  '/admin/recursos': typeof AdminRecursosRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/perfil/$username': typeof PerfilUsernameRoute
   '/recursos/$id': typeof RecursosIdRouteWithChildren
@@ -111,6 +118,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/notificaciones': typeof NotificacionesRoute
   '/registro': typeof RegistroRoute
+  '/admin/recursos': typeof AdminRecursosRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/perfil/$username': typeof PerfilUsernameRoute
   '/recursos/$id': typeof RecursosIdRouteWithChildren
@@ -127,6 +135,7 @@ export interface FileRoutesById {
   '/notificaciones': typeof NotificacionesRoute
   '/recursos': typeof RecursosRouteWithChildren
   '/registro': typeof RegistroRoute
+  '/admin/recursos': typeof AdminRecursosRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/perfil/$username': typeof PerfilUsernameRoute
   '/recursos/$id': typeof RecursosIdRouteWithChildren
@@ -144,6 +153,7 @@ export interface FileRouteTypes {
     | '/notificaciones'
     | '/recursos'
     | '/registro'
+    | '/admin/recursos'
     | '/admin/usuarios'
     | '/perfil/$username'
     | '/recursos/$id'
@@ -158,6 +168,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/notificaciones'
     | '/registro'
+    | '/admin/recursos'
     | '/admin/usuarios'
     | '/perfil/$username'
     | '/recursos/$id'
@@ -173,6 +184,7 @@ export interface FileRouteTypes {
     | '/notificaciones'
     | '/recursos'
     | '/registro'
+    | '/admin/recursos'
     | '/admin/usuarios'
     | '/perfil/$username'
     | '/recursos/$id'
@@ -189,6 +201,7 @@ export interface RootRouteChildren {
   NotificacionesRoute: typeof NotificacionesRoute
   RecursosRoute: typeof RecursosRouteWithChildren
   RegistroRoute: typeof RegistroRoute
+  AdminRecursosRoute: typeof AdminRecursosRoute
   AdminUsuariosRoute: typeof AdminUsuariosRoute
   PerfilUsernameRoute: typeof PerfilUsernameRoute
 }
@@ -279,6 +292,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUsuariosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/recursos': {
+      id: '/admin/recursos'
+      path: '/admin/recursos'
+      fullPath: '/admin/recursos'
+      preLoaderRoute: typeof AdminRecursosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/recursos/$id/editar': {
       id: '/recursos/$id/editar'
       path: '/editar'
@@ -325,6 +345,7 @@ const rootRouteChildren: RootRouteChildren = {
   NotificacionesRoute: NotificacionesRoute,
   RecursosRoute: RecursosRouteWithChildren,
   RegistroRoute: RegistroRoute,
+  AdminRecursosRoute: AdminRecursosRoute,
   AdminUsuariosRoute: AdminUsuariosRoute,
   PerfilUsernameRoute: PerfilUsernameRoute,
 }

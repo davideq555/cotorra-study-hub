@@ -125,6 +125,13 @@ export function Navbar() {
                   >
                     Dashboard
                   </DropdownMenuItem>
+                  {["admin", "colaborador", "docente"].includes(user.role) && (
+                    <DropdownMenuItem
+                      onClick={() => navigate({ to: "/admin/recursos" })}
+                    >
+                      <ShieldCheck className="mr-2 h-4 w-4" /> Administrar recursos
+                    </DropdownMenuItem>
+                  )}
                   {user.role === "admin" && (
                     <DropdownMenuItem
                       onClick={() => navigate({ to: "/admin/usuarios" })}

@@ -1,6 +1,11 @@
 import { apiFetch, delay, USE_MOCKS } from "../client";
 import { mockResources } from "../mocks";
-import type { Paginated, Resource, ResourceFilters } from "../types";
+import type {
+  Paginated,
+  Resource,
+  ResourceFilters,
+  ResourceStatus,
+} from "../types";
 
 function applyFilters(list: Resource[], f: ResourceFilters): Resource[] {
   let out = list.slice();
@@ -18,6 +23,7 @@ function applyFilters(list: Resource[], f: ResourceFilters): Resource[] {
   if (f.career) out = out.filter((r) => r.career === f.career);
   if (f.subject) out = out.filter((r) => r.subject === f.subject);
   if (f.year) out = out.filter((r) => r.year === f.year);
+  if (f.status) out = out.filter((r) => r.status === f.status);
   switch (f.sort) {
     case "popular":
       out.sort((a, b) => b.likes - a.likes);
@@ -147,6 +153,45 @@ export const resources = {
     return apiFetch<{ id: string }>(`/resources/${id}`, {
       method: "PUT",
       body: JSON.stringify(payload),
+    });
+  },
+
+  async adminList(
+    filters: ResourceFilters = {},
+  ): Promise<Paginated<Resource>> {
+    if (USE_MOCKS) {
+      await delay(200);
+      const filtered = applyFilters(mockResources, filters);
+      const page = filters.page ?? 1;
+      const pageSize = filters.pageSize ?? 10;
+      const start = (page - 1) * pageSize;
+      return {
+        items: filtered.slice(start, start + pageSize),
+        total: filtered.length,
+        page,
+        pageSize,
+      };
+    }
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== "") params.set(k, String(v));
+    });
+    return apiFetch<Paginated<Resource>>(
+      `/admin/resources?${params.toString()}`,
+    );
+  },
+
+  async setStatus(id: string, status: ResourceStatus): Promise<Resource> {
+    if (USE_MOCKS) {
+      await delay(150);
+      const r = mockResources.find((x) => x.id === id);
+      if (!r) throw new Error("Recurso no encontrado");
+      r.status = status;
+      return r;
+    }
+    return apiFetch<Resource>(`/admin/resources/${id}/status`, {
+      method: "POST",
+      body: JSON.stringify({ status }),
     });
   },
 
