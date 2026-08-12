@@ -63,6 +63,14 @@ export const RESOURCE_FORMAT_LABEL: Record<ResourceFormat, string> =
     {} as Record<ResourceFormat, string>,
   );
 
+export type ResourceStatus = "PUBLICADO" | "PENDIENTE" | "BAJA";
+
+export const RESOURCE_STATUS_LABEL: Record<ResourceStatus, string> = {
+  PUBLICADO: "Público",
+  PENDIENTE: "Pendiente",
+  BAJA: "Dado de baja",
+};
+
 export type UserRole = "alumno" | "docente" | "colaborador" | "admin";
 
 export const USER_ROLES: UserRole[] = ["alumno", "docente", "colaborador", "admin"];
@@ -105,6 +113,7 @@ export interface Resource {
   fileSizeKb?: number;
   fileUrl?: string;
   linkUrl?: string;
+  status: ResourceStatus;
   createdAt: string;
 }
 
@@ -129,6 +138,7 @@ export interface ResourceFilters {
   career?: string;
   subject?: string;
   year?: number;
+  status?: ResourceStatus;
   sort?: "recent" | "popular" | "downloads";
   page?: number;
   pageSize?: number;

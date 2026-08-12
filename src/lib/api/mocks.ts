@@ -187,6 +187,7 @@ export const mockResources: Resource[] = Array.from({ length: 18 }, (_, i) => {
     downloads: 40 + ((i * 37) % 800),
     likes: 5 + ((i * 13) % 220),
     fileSizeKb: format === "ENLACE" ? undefined : 200 + ((i * 91) % 4800),
+    status: (i % 5 === 0 ? "PENDIENTE" : i % 7 === 0 ? "BAJA" : "PUBLICADO") as Resource["status"],
     createdAt: new Date(Date.now() - i * 86_400_000 * 3).toISOString(),
     ...assets,
   };
