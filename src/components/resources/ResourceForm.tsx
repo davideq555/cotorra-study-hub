@@ -185,7 +185,11 @@ export function ResourceForm({
       await onSubmit(
         {
           titulo: values.titulo,
-          url_externa: values.mode === "link" ? values.url_externa ?? "" : "",
+          url_externa: lockSource
+            ? initial?.url_externa ?? ""
+            : values.mode === "link"
+              ? values.url_externa ?? ""
+              : "",
           autor: values.autor,
           descripcion: values.descripcion,
           tipo: values.tipo,
@@ -193,7 +197,7 @@ export function ResourceForm({
           año_academico: values.año_academico,
           tags,
         },
-        values.mode === "file" ? file : null,
+        lockSource ? null : values.mode === "file" ? file : null,
       );
     } finally {
       setSubmitting(false);
