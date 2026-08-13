@@ -207,35 +207,54 @@ export function ResourceForm({
 
   return (
     <>
-      <div className="mb-6 inline-flex rounded-lg border border-border bg-muted/40 p-1">
-        <button
-          type="button"
-          onClick={() => switchMode("file")}
-          className={`inline-flex items-center gap-2 rounded-md px-4 py-1.5 text-sm font-medium transition ${
-            mode === "file"
-              ? "bg-background shadow-sm"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <FileUp className="h-4 w-4" /> Archivo
-        </button>
-        <button
-          type="button"
-          onClick={() => switchMode("link")}
-          className={`inline-flex items-center gap-2 rounded-md px-4 py-1.5 text-sm font-medium transition ${
-            mode === "link"
-              ? "bg-background shadow-sm"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <Link2 className="h-4 w-4" /> Enlace externo
-        </button>
-      </div>
+      {!lockSource && (
+        <div className="mb-6 inline-flex rounded-lg border border-border bg-muted/40 p-1">
+          <button
+            type="button"
+            onClick={() => switchMode("file")}
+            className={`inline-flex items-center gap-2 rounded-md px-4 py-1.5 text-sm font-medium transition ${
+              mode === "file"
+                ? "bg-background shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <FileUp className="h-4 w-4" /> Archivo
+          </button>
+          <button
+            type="button"
+            onClick={() => switchMode("link")}
+            className={`inline-flex items-center gap-2 rounded-md px-4 py-1.5 text-sm font-medium transition ${
+              mode === "link"
+                ? "bg-background shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Link2 className="h-4 w-4" /> Enlace externo
+          </button>
+        </div>
+      )}
 
       <Card className="p-6">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-5">
-            {mode === "file" ? (
+            {lockSource ? (
+              <div className="space-y-2">
+                <Label>{mode === "link" ? "Enlace" : "Archivo"} actual</Label>
+                <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/30 px-4 py-3 text-sm">
+                  {mode === "link" ? (
+                    <Link2 className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  ) : (
+                    <FileUp className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  )}
+                  <span className="truncate">
+                    {sourceLabel ?? initial?.url_externa ?? "Documento adjunto"}
+                  </span>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  El archivo o enlace no se puede modificar desde acá.
+                </p>
+              </div>
+            ) : mode === "file" ? (
               <div className="space-y-2">
                 <Label>Archivo {!fileRequired && <span className="text-xs text-muted-foreground">(opcional, reemplaza el actual)</span>}</Label>
                 <label
