@@ -87,6 +87,19 @@ export const auth = {
     });
   },
 
+  async requestPasswordReset(email: string): Promise<{ message: string }> {
+    if (USE_MOCKS) {
+      await delay(600);
+      return {
+        message: `Si existe una cuenta con ${email}, te enviamos un enlace para restablecer tu contraseña.`,
+      };
+    }
+    return apiFetch<{ message: string }>("/auth/forgot-password", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    });
+  },
+
   async me(): Promise<User> {
     if (USE_MOCKS) {
       await delay(150);
