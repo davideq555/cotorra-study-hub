@@ -158,15 +158,17 @@ export function ResourceForm({
   const removeTag = (t: string) => setTags(tags.filter((x) => x !== t));
 
   const handleSubmit = (values: ResourceFormValues) => {
-    if (values.mode === "file" && fileRequired && !file) {
-      form.setError("root", { message: "Adjuntá un archivo" });
-      return;
-    }
-    if (values.mode === "link" && !isAllowedUrl(values.url_externa)) {
-      form.setError("url_externa", {
-        message: "Ese sitio no está permitido. Mirá la lista de sitios admitidos.",
-      });
-      return;
+    if (!lockSource) {
+      if (values.mode === "file" && fileRequired && !file) {
+        form.setError("root", { message: "Adjuntá un archivo" });
+        return;
+      }
+      if (values.mode === "link" && !isAllowedUrl(values.url_externa)) {
+        form.setError("url_externa", {
+          message: "Ese sitio no está permitido. Mirá la lista de sitios admitidos.",
+        });
+        return;
+      }
     }
     form.clearErrors("root");
     setPendingValues(values);
