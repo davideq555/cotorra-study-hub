@@ -99,6 +99,12 @@ interface Props {
   submitLabel: string;
   submittingLabel: string;
   fileRequired?: boolean;
+  /** Oculta el toggle y el campo de archivo/enlace: la fuente no se puede cambiar. */
+  lockSource?: boolean;
+  /** Texto descriptivo de la fuente actual (nombre de archivo o URL). */
+  sourceLabel?: string;
+  confirmTitle?: string;
+  confirmDescription?: string;
   onSubmit: (payload: ResourcePayload, file: File | null) => Promise<void>;
   onCancel: () => void;
 }
@@ -108,6 +114,10 @@ export function ResourceForm({
   submitLabel,
   submittingLabel,
   fileRequired = true,
+  lockSource = false,
+  sourceLabel,
+  confirmTitle = "Confirmar publicación",
+  confirmDescription = "Revisá los datos antes de continuar. Una vez confirmado, el recurso se enviará.",
   onSubmit,
   onCancel,
 }: Props) {
@@ -148,15 +158,17 @@ export function ResourceForm({
   const removeTag = (t: string) => setTags(tags.filter((x) => x !== t));
 
   const handleSubmit = (values: ResourceFormValues) => {
-    if (values.mode === "file" && fileRequired && !file) {
-      form.setError("root", { message: "Adjuntá un archivo" });
-      return;
-    }
-    if (values.mode === "link" && !isAllowedUrl(values.url_externa)) {
-      form.setError("url_externa", {
-        message: "Ese sitio no está permitido. Mirá la lista de sitios admitidos.",
-      });
-      return;
+    if (!lockSource) {
+      if (values.mode === "file" && fileRequired && !file) {
+        form.setError("root", { message: "Adjuntá un archivo" });
+        return;
+      }
+      if (values.mode === "link" && !isAllowedUrl(values.url_externa)) {
+        form.setError("url_externa", {
+          message: "Ese sitio no está permitido. Mirá la lista de sitios admitidos.",
+        });
+        return;
+      }
     }
     form.clearErrors("root");
     setPendingValues(values);
@@ -173,7 +185,11 @@ export function ResourceForm({
       await onSubmit(
         {
           titulo: values.titulo,
-          url_externa: values.mode === "link" ? values.url_externa ?? "" : "",
+          url_externa: lockSource
+            ? initial?.url_externa ?? ""
+            : values.mode === "link"
+              ? values.url_externa ?? ""
+              : "",
           autor: values.autor,
           descripcion: values.descripcion,
           tipo: values.tipo,
@@ -181,7 +197,7 @@ export function ResourceForm({
           año_academico: values.año_academico,
           tags,
         },
-        values.mode === "file" ? file : null,
+        lockSource ? null : values.mode === "file" ? file : null,
       );
     } finally {
       setSubmitting(false);
@@ -191,35 +207,54 @@ export function ResourceForm({
 
   return (
     <>
-      <div className="mb-6 inline-flex rounded-lg border border-border bg-muted/40 p-1">
-        <button
-          type="button"
-          onClick={() => switchMode("file")}
-          className={`inline-flex items-center gap-2 rounded-md px-4 py-1.5 text-sm font-medium transition ${
-            mode === "file"
-              ? "bg-background shadow-sm"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <FileUp className="h-4 w-4" /> Archivo
-        </button>
-        <button
-          type="button"
-          onClick={() => switchMode("link")}
-          className={`inline-flex items-center gap-2 rounded-md px-4 py-1.5 text-sm font-medium transition ${
-            mode === "link"
-              ? "bg-background shadow-sm"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <Link2 className="h-4 w-4" /> Enlace externo
-        </button>
-      </div>
+      {!lockSource && (
+        <div className="mb-6 inline-flex rounded-lg border border-border bg-muted/40 p-1">
+          <button
+            type="button"
+            onClick={() => switchMode("file")}
+            className={`inline-flex items-center gap-2 rounded-md px-4 py-1.5 text-sm font-medium transition ${
+              mode === "file"
+                ? "bg-background shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <FileUp className="h-4 w-4" /> Archivo
+          </button>
+          <button
+            type="button"
+            onClick={() => switchMode("link")}
+            className={`inline-flex items-center gap-2 rounded-md px-4 py-1.5 text-sm font-medium transition ${
+              mode === "link"
+                ? "bg-background shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Link2 className="h-4 w-4" /> Enlace externo
+          </button>
+        </div>
+      )}
 
       <Card className="p-6">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-5">
-            {mode === "file" ? (
+            {lockSource ? (
+              <div className="space-y-2">
+                <Label>{mode === "link" ? "Enlace" : "Archivo"} actual</Label>
+                <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/30 px-4 py-3 text-sm">
+                  {mode === "link" ? (
+                    <Link2 className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  ) : (
+                    <FileUp className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  )}
+                  <span className="truncate">
+                    {sourceLabel ?? initial?.url_externa ?? "Documento adjunto"}
+                  </span>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  El archivo o enlace no se puede modificar desde acá.
+                </p>
+              </div>
+            ) : mode === "file" ? (
               <div className="space-y-2">
                 <Label>Archivo {!fileRequired && <span className="text-xs text-muted-foreground">(opcional, reemplaza el actual)</span>}</Label>
                 <label
@@ -472,11 +507,8 @@ export function ResourceForm({
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirmar publicación</AlertDialogTitle>
-            <AlertDialogDescription>
-              Revisá los datos antes de continuar. Una vez confirmado, el recurso
-              se enviará.
-            </AlertDialogDescription>
+            <AlertDialogTitle>{confirmTitle}</AlertDialogTitle>
+            <AlertDialogDescription>{confirmDescription}</AlertDialogDescription>
           </AlertDialogHeader>
           {pendingValues && (
             <div className="space-y-1.5 rounded-md border border-border bg-muted/30 p-3 text-sm">
