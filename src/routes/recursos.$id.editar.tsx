@@ -81,7 +81,8 @@ function EditPage() {
           Editar recurso
         </h1>
         <p className="text-sm text-muted-foreground">
-          Actualizá los datos. Si subís un nuevo archivo, reemplazará al actual.
+          Podés actualizar los datos del recurso. El archivo o enlace original no
+          se modifica.
         </p>
       </div>
 
@@ -90,6 +91,14 @@ function EditPage() {
         submitLabel="Guardar cambios"
         submittingLabel="Guardando…"
         fileRequired={false}
+        lockSource
+        sourceLabel={
+          resource.format === "ENLACE"
+            ? resource.linkUrl
+            : (resource.fileName ?? "Documento adjunto")
+        }
+        confirmTitle="Confirmar cambios"
+        confirmDescription="Revisá los datos antes de guardar. El archivo o enlace se mantiene igual."
         onSubmit={async (payload, file) => {
           try {
             await resources.update(id, payload, file);
