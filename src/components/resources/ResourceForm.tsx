@@ -99,6 +99,12 @@ interface Props {
   submitLabel: string;
   submittingLabel: string;
   fileRequired?: boolean;
+  /** Oculta el toggle y el campo de archivo/enlace: la fuente no se puede cambiar. */
+  lockSource?: boolean;
+  /** Texto descriptivo de la fuente actual (nombre de archivo o URL). */
+  sourceLabel?: string;
+  confirmTitle?: string;
+  confirmDescription?: string;
   onSubmit: (payload: ResourcePayload, file: File | null) => Promise<void>;
   onCancel: () => void;
 }
@@ -108,6 +114,10 @@ export function ResourceForm({
   submitLabel,
   submittingLabel,
   fileRequired = true,
+  lockSource = false,
+  sourceLabel,
+  confirmTitle = "Confirmar publicación",
+  confirmDescription = "Revisá los datos antes de continuar. Una vez confirmado, el recurso se enviará.",
   onSubmit,
   onCancel,
 }: Props) {
