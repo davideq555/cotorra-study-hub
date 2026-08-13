@@ -507,11 +507,8 @@ export function ResourceForm({
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirmar publicación</AlertDialogTitle>
-            <AlertDialogDescription>
-              Revisá los datos antes de continuar. Una vez confirmado, el recurso
-              se enviará.
-            </AlertDialogDescription>
+            <AlertDialogTitle>{confirmTitle}</AlertDialogTitle>
+            <AlertDialogDescription>{confirmDescription}</AlertDialogDescription>
           </AlertDialogHeader>
           {pendingValues && (
             <div className="space-y-1.5 rounded-md border border-border bg-muted/30 p-3 text-sm">
