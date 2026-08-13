@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as RegistroRouteImport } from './routes/registro'
 import { Route as RecursosRouteImport } from './routes/recursos'
+import { Route as RecuperarPasswordRouteImport } from './routes/recuperar-password'
 import { Route as NotificacionesRouteImport } from './routes/notificaciones'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as FaqRouteImport } from './routes/faq'
@@ -32,6 +33,11 @@ const RegistroRoute = RegistroRouteImport.update({
 const RecursosRoute = RecursosRouteImport.update({
   id: '/recursos',
   path: '/recursos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecuperarPasswordRoute = RecuperarPasswordRouteImport.update({
+  id: '/recuperar-password',
+  path: '/recuperar-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotificacionesRoute = NotificacionesRouteImport.update({
@@ -101,6 +107,7 @@ export interface FileRoutesByFullPath {
   '/faq': typeof FaqRoute
   '/login': typeof LoginRoute
   '/notificaciones': typeof NotificacionesRoute
+  '/recuperar-password': typeof RecuperarPasswordRoute
   '/recursos': typeof RecursosRouteWithChildren
   '/registro': typeof RegistroRoute
   '/admin/recursos': typeof AdminRecursosRoute
@@ -117,6 +124,7 @@ export interface FileRoutesByTo {
   '/faq': typeof FaqRoute
   '/login': typeof LoginRoute
   '/notificaciones': typeof NotificacionesRoute
+  '/recuperar-password': typeof RecuperarPasswordRoute
   '/registro': typeof RegistroRoute
   '/admin/recursos': typeof AdminRecursosRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
@@ -133,6 +141,7 @@ export interface FileRoutesById {
   '/faq': typeof FaqRoute
   '/login': typeof LoginRoute
   '/notificaciones': typeof NotificacionesRoute
+  '/recuperar-password': typeof RecuperarPasswordRoute
   '/recursos': typeof RecursosRouteWithChildren
   '/registro': typeof RegistroRoute
   '/admin/recursos': typeof AdminRecursosRoute
@@ -151,6 +160,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/login'
     | '/notificaciones'
+    | '/recuperar-password'
     | '/recursos'
     | '/registro'
     | '/admin/recursos'
@@ -167,6 +177,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/login'
     | '/notificaciones'
+    | '/recuperar-password'
     | '/registro'
     | '/admin/recursos'
     | '/admin/usuarios'
@@ -182,6 +193,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/login'
     | '/notificaciones'
+    | '/recuperar-password'
     | '/recursos'
     | '/registro'
     | '/admin/recursos'
@@ -199,6 +211,7 @@ export interface RootRouteChildren {
   FaqRoute: typeof FaqRoute
   LoginRoute: typeof LoginRoute
   NotificacionesRoute: typeof NotificacionesRoute
+  RecuperarPasswordRoute: typeof RecuperarPasswordRoute
   RecursosRoute: typeof RecursosRouteWithChildren
   RegistroRoute: typeof RegistroRoute
   AdminRecursosRoute: typeof AdminRecursosRoute
@@ -220,6 +233,13 @@ declare module '@tanstack/react-router' {
       path: '/recursos'
       fullPath: '/recursos'
       preLoaderRoute: typeof RecursosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recuperar-password': {
+      id: '/recuperar-password'
+      path: '/recuperar-password'
+      fullPath: '/recuperar-password'
+      preLoaderRoute: typeof RecuperarPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notificaciones': {
@@ -343,6 +363,7 @@ const rootRouteChildren: RootRouteChildren = {
   FaqRoute: FaqRoute,
   LoginRoute: LoginRoute,
   NotificacionesRoute: NotificacionesRoute,
+  RecuperarPasswordRoute: RecuperarPasswordRoute,
   RecursosRoute: RecursosRouteWithChildren,
   RegistroRoute: RegistroRoute,
   AdminRecursosRoute: AdminRecursosRoute,
