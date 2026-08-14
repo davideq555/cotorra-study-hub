@@ -1,5 +1,6 @@
 import { apiFetch, delay, USE_MOCKS } from "../client";
-import { mockStats, mockUsers } from "../mocks";
+import { mockMaterias, mockStats, mockUsers } from "../mocks";
+import type { Materia } from "../mocks";
 import type { Paginated, User, UserRole, UserStats } from "../types";
 
 export interface UserListFilters {
@@ -21,6 +22,8 @@ export interface ChangePasswordInput {
   currentPassword: string;
   newPassword: string;
 }
+
+const followedMock: Record<string, number[]> = {};
 
 export const users = {
   async getProfile(username: string): Promise<User | undefined> {
@@ -128,6 +131,44 @@ export const users = {
       method: "POST",
       body: JSON.stringify({ verified }),
     });
+  },
+
+  async materias(carreras?: string[]): Promise<Materia[]> {
+    if (USE_MOCKS) {
+      await delay(120);
+      if (!carreras || carreras.length === 0) return mockMaterias;
+      return mockMaterias.filter((m) => carreras.includes(m.carrera));
+    }
+    const params = new URLSearchParams();
+    (carreras ?? []).forEach((c) => params.append("carrera", c));
+    return apiFetch<Materia[]>(`/materias?${params.toString()}`);
+  },
+
+  async followedSubjects(username: string): Promise<number[]> {
+    if (USE_MOCKS) {
+      await delay(120);
+      return [...(followedMock[username] ?? [])];
+    }
+    return apiFetch<number[]>(`/users/${username}/materias-seguidas`);
+  },
+
+  async setFollowedSubject(
+    username: string,
+    materiaId: number,
+    follow: boolean,
+  ): Promise<number[]> {
+    if (USE_MOCKS) {
+      await delay(200);
+      const cur = new Set(followedMock[username] ?? []);
+      if (follow) cur.add(materiaId);
+      else cur.delete(materiaId);
+      followedMock[username] = [...cur];
+      return [...cur];
+    }
+    await apiFetch<void>(`/users/${username}/materias-seguidas/${materiaId}`, {
+      method: follow ? "POST" : "DELETE",
+    });
+    return users.followedSubjects(username);
   },
 
   async remove(id: string): Promise<void> {
