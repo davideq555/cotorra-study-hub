@@ -91,6 +91,12 @@ const subjects: Record<string, string[]> = {
   Medicina: ["Anatomía", "Fisiología", "Histología", "Bioquímica"],
 };
 
+export const mockSubjectsByCareer: Record<string, string[]> = subjects;
+
+export const mockSubjects: string[] = Array.from(
+  new Set(Object.values(subjects).flat()),
+).sort((a, b) => a.localeCompare(b));
+
 export interface Materia {
   id: number;
   nombre: string;
