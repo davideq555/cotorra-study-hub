@@ -99,6 +99,28 @@ export function FiltersSidebar({ value, onChange }: Props) {
       </div>
 
       <div className="space-y-2">
+        <Label>Materia</Label>
+        <Select
+          value={value.subject ?? ALL}
+          onValueChange={(v) => set({ subject: v === ALL ? undefined : v })}
+        >
+          <SelectTrigger>
+            <SelectValue placeholder="Todas" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>Todas</SelectItem>
+            {subjectOptions.map((s) => (
+              <SelectItem key={s} value={s}>
+                {s}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+
+
+      <div className="space-y-2">
         <Label>Año</Label>
         <Select
           value={value.year ? String(value.year) : ALL}
