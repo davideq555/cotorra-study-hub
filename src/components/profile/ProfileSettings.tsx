@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Paperclip, Plus, X } from "lucide-react";
+import { Bell, BellOff, Paperclip, Plus, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -34,6 +34,7 @@ export function ProfileSettings({ user }: Props) {
         <TabsTrigger value="datos">Datos personales</TabsTrigger>
         <TabsTrigger value="password">Contraseña</TabsTrigger>
         <TabsTrigger value="careers">Carreras</TabsTrigger>
+        <TabsTrigger value="materias">Materias</TabsTrigger>
         <TabsTrigger value="role">Solicitar rol</TabsTrigger>
       </TabsList>
 
@@ -46,12 +47,16 @@ export function ProfileSettings({ user }: Props) {
       <TabsContent value="careers" className="mt-4">
         <CareersForm user={user} />
       </TabsContent>
+      <TabsContent value="materias" className="mt-4">
+        <MateriasForm user={user} />
+      </TabsContent>
       <TabsContent value="role" className="mt-4">
         <RoleRequestForm currentRole={user.role} />
       </TabsContent>
     </Tabs>
   );
 }
+
 
 function Section({
   title,
@@ -320,6 +325,106 @@ function RoleRequestForm({ currentRole }: { currentRole: UserRole }) {
       <Button onClick={() => mutation.mutate()} disabled={mutation.isPending}>
         {mutation.isPending ? "Enviando…" : "Enviar solicitud"}
       </Button>
+    </Section>
+  );
+}
+
+function MateriasForm({ user }: { user: User }) {
+  const qc = useQueryClient();
+  const [q, setQ] = useState("");
+  const careers = user.careers ?? (user.career ? [user.career] : []);
+
+  const { data: materias } = useQuery({
+    queryKey: ["materias", careers],
+    queryFn: () => users.materias(careers),
+  });
+  const { data: followed } = useQuery({
+    queryKey: ["materias-seguidas", user.username],
+    queryFn: () => users.followedSubjects(user.username),
+  });
+
+  const mutation = useMutation({
+    mutationFn: ({ id, follow }: { id: number; follow: boolean }) =>
+      users.setFollowedSubject(user.username, id, follow),
+    onSuccess: (_d, vars) => {
+      toast.success(
+        vars.follow
+          ? "Siguiendo la materia. Te avisaremos de nuevos recursos."
+          : "Dejaste de seguir la materia",
+      );
+      qc.invalidateQueries({ queryKey: ["materias-seguidas", user.username] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const followedSet = new Set(followed ?? []);
+  const list = (materias ?? []).filter((m) =>
+    m.nombre.toLowerCase().includes(q.trim().toLowerCase()),
+  );
+
+  return (
+    <Section
+      title="Materias seguidas"
+      description="Seguí materias de tus carreras y recibí una notificación automática cuando alguien suba un recurso nuevo."
+    >
+      {careers.length === 0 && (
+        <p className="text-sm text-muted-foreground">
+          Agregá primero una carrera en la pestaña “Carreras”.
+        </p>
+      )}
+
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          className="pl-9"
+          placeholder="Buscar materia…"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
+      </div>
+
+      <div className="divide-y divide-border rounded-xl border border-border">
+        {list.length === 0 && (
+          <p className="p-4 text-sm text-muted-foreground">
+            No hay materias para mostrar.
+          </p>
+        )}
+        {list.map((m) => {
+          const isFollowing = followedSet.has(m.id);
+          return (
+            <div key={m.id} className="flex items-center justify-between gap-3 p-3">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{m.nombre}</p>
+                <p className="text-xs text-muted-foreground">{m.carrera}</p>
+              </div>
+              <Button
+                size="sm"
+                variant={isFollowing ? "secondary" : "outline"}
+                disabled={mutation.isPending}
+                onClick={() => mutation.mutate({ id: m.id, follow: !isFollowing })}
+              >
+                {isFollowing ? (
+                  <>
+                    <BellOff className="mr-1.5 h-4 w-4" />
+                    Dejar de seguir
+                  </>
+                ) : (
+                  <>
+                    <Bell className="mr-1.5 h-4 w-4" />
+                    Seguir
+                  </>
+                )}
+              </Button>
+            </div>
+          );
+        })}
+      </div>
+
+      {followedSet.size > 0 && (
+        <p className="text-xs text-muted-foreground">
+          Seguís {followedSet.size} materia{followedSet.size === 1 ? "" : "s"}.
+        </p>
+      )}
     </Section>
   );
 }
