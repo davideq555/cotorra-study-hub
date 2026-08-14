@@ -13,7 +13,7 @@ import {
   RESOURCE_TYPE_LABEL,
   type ResourceFilters,
 } from "@/lib/api/types";
-import { mockCareers } from "@/lib/api/mocks";
+import { mockCareers, mockSubjects, mockSubjectsByCareer } from "@/lib/api/mocks";
 
 interface Props {
   value: ResourceFilters;
@@ -25,6 +25,10 @@ const ALL = "__all__";
 export function FiltersSidebar({ value, onChange }: Props) {
   const set = (patch: Partial<ResourceFilters>) =>
     onChange({ ...value, ...patch, page: 1 });
+
+  const subjectOptions: string[] = value.career
+    ? (mockSubjectsByCareer[value.career] ?? [])
+    : mockSubjects;
 
   return (
     <aside className="space-y-5">
@@ -82,7 +86,9 @@ export function FiltersSidebar({ value, onChange }: Props) {
         <Label>Carrera</Label>
         <Select
           value={value.career ?? ALL}
-          onValueChange={(v) => set({ career: v === ALL ? undefined : v })}
+          onValueChange={(v) =>
+            set({ career: v === ALL ? undefined : v, subject: undefined })
+          }
         >
           <SelectTrigger>
             <SelectValue placeholder="Todas" />
@@ -97,6 +103,28 @@ export function FiltersSidebar({ value, onChange }: Props) {
           </SelectContent>
         </Select>
       </div>
+
+      <div className="space-y-2">
+        <Label>Materia</Label>
+        <Select
+          value={value.subject ?? ALL}
+          onValueChange={(v) => set({ subject: v === ALL ? undefined : v })}
+        >
+          <SelectTrigger>
+            <SelectValue placeholder="Todas" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>Todas</SelectItem>
+            {subjectOptions.map((s) => (
+              <SelectItem key={s} value={s}>
+                {s}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+
 
       <div className="space-y-2">
         <Label>Año</Label>
