@@ -9,6 +9,7 @@ import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { StarRating } from "@/components/resources/StarRating";
+import { ReportCommentDialog } from "@/components/resources/ReportCommentDialog";
 import { interactions } from "@/lib/api/endpoints/interactions";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { cn } from "@/lib/utils";
@@ -193,17 +194,21 @@ export function ResourceInteractions({ resourceId }: { resourceId: string }) {
                     <span className="text-xs text-muted-foreground">
                       {timeAgo(c.createdAt)}
                     </span>
-                    {userId === c.userId && (
-                      <button
-                        type="button"
-                        onClick={() => removeComment.mutate(c.id)}
-                        className="ml-auto text-muted-foreground hover:text-destructive"
-                        aria-label="Eliminar comentario"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    )}
+                    <div className="ml-auto flex items-center gap-2">
+                      <ReportCommentDialog commentId={c.id} />
+                      {userId === c.userId && (
+                        <button
+                          type="button"
+                          onClick={() => removeComment.mutate(c.id)}
+                          className="text-muted-foreground hover:text-destructive"
+                          aria-label="Eliminar comentario"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
                   </div>
+
                   <p className="mt-1 whitespace-pre-wrap break-words text-sm">
                     {c.content}
                   </p>

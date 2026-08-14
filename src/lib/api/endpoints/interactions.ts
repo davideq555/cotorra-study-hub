@@ -202,4 +202,19 @@ export const interactions = {
       body: JSON.stringify(payload),
     });
   },
+
+  async reportComment(
+    commentId: string,
+    payload: { reason: string; detail?: string },
+  ): Promise<{ ok: true }> {
+    if (USE_MOCKS) {
+      await delay(180);
+      return { ok: true };
+    }
+    return apiFetch<{ ok: true }>(`/comments/${commentId}/report`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
 };
+
