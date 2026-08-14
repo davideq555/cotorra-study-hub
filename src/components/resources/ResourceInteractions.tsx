@@ -9,6 +9,7 @@ import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { StarRating } from "@/components/resources/StarRating";
+import { ReportCommentDialog } from "@/components/resources/ReportCommentDialog";
 import { interactions } from "@/lib/api/endpoints/interactions";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { cn } from "@/lib/utils";
