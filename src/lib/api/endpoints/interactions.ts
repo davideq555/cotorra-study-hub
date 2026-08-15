@@ -10,6 +10,9 @@ export interface Comment {
   fullName: string;
   content: string;
   createdAt: string;
+  parentId: string | null;
+  score: number;
+  userVote: -1 | 0 | 1;
 }
 
 export interface Rating {
@@ -26,6 +29,7 @@ export interface RatingSummary {
 
 // In-memory mock state
 const favorites: Set<string> = new Set(); // `${userId}:${resourceId}`
+const votes = new Map<string, 1 | -1>(); // `${userId}:${commentId}`
 const comments: Comment[] = [
   {
     id: "c1",
@@ -35,6 +39,9 @@ const comments: Comment[] = [
     fullName: "Mateo Ramírez",
     content: "Excelente material, muy completo. ¡Gracias por compartir!",
     createdAt: new Date(Date.now() - 86_400_000 * 2).toISOString(),
+    parentId: null,
+    score: 7,
+    userVote: 0,
   },
   {
     id: "c2",
@@ -44,6 +51,21 @@ const comments: Comment[] = [
     fullName: "Sofía Pereyra",
     content: "Me sirvió mucho para preparar el final.",
     createdAt: new Date(Date.now() - 86_400_000).toISOString(),
+    parentId: null,
+    score: 3,
+    userVote: 0,
+  },
+  {
+    id: "c3",
+    resourceId: "r1",
+    userId: "u2",
+    username: "mateo.r",
+    fullName: "Mateo Ramírez",
+    content: "¡Igual acá! Las últimas páginas son oro puro.",
+    createdAt: new Date(Date.now() - 43_200_000).toISOString(),
+    parentId: "c2",
+    score: 2,
+    userVote: 0,
   },
 ];
 const ratings: Rating[] = [
@@ -55,6 +77,7 @@ const ratings: Rating[] = [
 function favKey(userId: string, resourceId: string) {
   return `${userId}:${resourceId}`;
 }
+
 
 export const interactions = {
   async isFavorite(resourceId: string, userId: string | null): Promise<boolean> {
