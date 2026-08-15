@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { StarRating } from "@/components/resources/StarRating";
 import { ReportCommentDialog } from "@/components/resources/ReportCommentDialog";
+import { EmojiPickerButton } from "@/components/resources/EmojiPickerButton";
 import { interactions, type Comment } from "@/lib/api/endpoints/interactions";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { cn } from "@/lib/utils";
@@ -221,6 +222,10 @@ export function ResourceInteractions({ resourceId }: { resourceId: string }) {
                   onChange={(e) => setReplyDraft(e.target.value)}
                 />
                 <div className="flex items-center gap-2">
+                  <EmojiPickerButton
+                    label="Agregar emoji a la respuesta"
+                    onSelect={(emoji) => setReplyDraft((d) => d + emoji)}
+                  />
                   <Button
                     size="sm"
                     disabled={!replyDraft.trim() || addReply.isPending}
@@ -320,9 +325,14 @@ export function ResourceInteractions({ resourceId }: { resourceId: string }) {
               maxLength={500}
             />
             <div className="flex items-center justify-between">
-              <span className="text-xs text-muted-foreground">
-                {draft.length}/500
-              </span>
+              <div className="flex items-center gap-2">
+                <EmojiPickerButton
+                  onSelect={(emoji) => setDraft((d) => d + emoji)}
+                />
+                <span className="text-xs text-muted-foreground">
+                  {draft.length}/500
+                </span>
+              </div>
               <Button
                 size="sm"
                 disabled={!draft.trim() || addComment.isPending}
