@@ -92,6 +92,165 @@ export function ResourceInteractions({ resourceId }: { resourceId: string }) {
     onSuccess: () => qc.invalidateQueries({ queryKey: commentsKey }),
   });
 
+  const [replyTo, setReplyTo] = useState<string | null>(null);
+  const [replyDraft, setReplyDraft] = useState("");
+  const addReply = useMutation({
+    mutationFn: (parentId: string) =>
+      interactions.addComment(resourceId, userId!, replyDraft.trim(), parentId),
+    onSuccess: () => {
+      setReplyTo(null);
+      setReplyDraft("");
+      qc.invalidateQueries({ queryKey: commentsKey });
+      toast.success("Respuesta publicada");
+    },
+  });
+
+  const vote = useMutation({
+    mutationFn: ({ id, value }: { id: string; value: 1 | -1 }) =>
+      interactions.voteComment(id, userId!, value),
+    onSuccess: (res, vars) => {
+      qc.setQueryData<Comment[]>(commentsKey, (old) =>
+        (old ?? []).map((c) =>
+          c.id === vars.id
+            ? { ...c, score: res.score, userVote: res.userVote }
+            : c,
+        ),
+      );
+    },
+  });
+
+  const renderComment = (c: Comment, depth = 0) => {
+    const children = byParent.get(c.id) ?? [];
+    return (
+      <div
+        key={c.id}
+        className={cn(
+          depth > 0 && "border-l pl-4 ml-4 border-border",
+        )}
+      >
+        <div className="flex gap-3">
+          <div className="flex flex-col items-center gap-0.5 pt-1">
+            <button
+              type="button"
+              disabled={!isAuthenticated}
+              onClick={() => vote.mutate({ id: c.id, value: 1 })}
+              aria-label="Votar positivo"
+              className={cn(
+                "rounded p-0.5 text-muted-foreground transition-colors hover:text-primary disabled:opacity-40",
+                c.userVote === 1 && "text-primary",
+              )}
+            >
+              <ArrowBigUp
+                className={cn("h-4 w-4", c.userVote === 1 && "fill-current")}
+              />
+            </button>
+            <span className="text-xs font-medium tabular-nums">{c.score}</span>
+            <button
+              type="button"
+              disabled={!isAuthenticated}
+              onClick={() => vote.mutate({ id: c.id, value: -1 })}
+              aria-label="Votar negativo"
+              className={cn(
+                "rounded p-0.5 text-muted-foreground transition-colors hover:text-destructive disabled:opacity-40",
+                c.userVote === -1 && "text-destructive",
+              )}
+            >
+              <ArrowBigDown
+                className={cn("h-4 w-4", c.userVote === -1 && "fill-current")}
+              />
+            </button>
+          </div>
+
+          <Avatar className="h-9 w-9">
+            <AvatarFallback>{c.fullName.slice(0, 1)}</AvatarFallback>
+          </Avatar>
+
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2 text-sm">
+              <Link
+                to="/perfil/$username"
+                params={{ username: c.username }}
+                className="font-medium hover:text-primary"
+              >
+                {c.fullName}
+              </Link>
+              <span className="text-xs text-muted-foreground">
+                {timeAgo(c.createdAt)}
+              </span>
+              <div className="ml-auto flex items-center gap-2">
+                <ReportCommentDialog commentId={c.id} />
+                {userId === c.userId && (
+                  <button
+                    type="button"
+                    onClick={() => removeComment.mutate(c.id)}
+                    className="text-muted-foreground hover:text-destructive"
+                    aria-label="Eliminar comentario"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <p className="mt-1 whitespace-pre-wrap break-words text-sm">
+              {c.content}
+            </p>
+
+            {isAuthenticated && (
+              <button
+                type="button"
+                onClick={() => {
+                  setReplyTo(replyTo === c.id ? null : c.id);
+                  setReplyDraft("");
+                }}
+                className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary"
+              >
+                <Reply className="h-3.5 w-3.5" />
+                Responder
+              </button>
+            )}
+
+            {replyTo === c.id && (
+              <div className="mt-2 space-y-2">
+                <Textarea
+                  autoFocus
+                  rows={2}
+                  maxLength={500}
+                  placeholder={`Respondiendo a ${c.fullName}…`}
+                  value={replyDraft}
+                  onChange={(e) => setReplyDraft(e.target.value)}
+                />
+                <div className="flex items-center gap-2">
+                  <Button
+                    size="sm"
+                    disabled={!replyDraft.trim() || addReply.isPending}
+                    onClick={() => addReply.mutate(c.id)}
+                  >
+                    Responder
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setReplyTo(null)}
+                  >
+                    Cancelar
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {children.length > 0 && (
+          <div className="mt-4 space-y-4">
+            {children.map((child) => renderComment(child, depth + 1))}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+
   return (
     <div className="space-y-4">
       <Card className="p-5">
