@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Heart, MessageSquare, Trash2 } from "lucide-react";
+import { ArrowBigDown, ArrowBigUp, Heart, MessageSquare, Reply, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -10,9 +10,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { StarRating } from "@/components/resources/StarRating";
 import { ReportCommentDialog } from "@/components/resources/ReportCommentDialog";
-import { interactions } from "@/lib/api/endpoints/interactions";
+import { interactions, type Comment } from "@/lib/api/endpoints/interactions";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { cn } from "@/lib/utils";
+
 
 function timeAgo(iso: string) {
   const diff = Date.now() - new Date(iso).getTime();
