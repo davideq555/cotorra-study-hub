@@ -341,52 +341,16 @@ export function ResourceInteractions({ resourceId }: { resourceId: string }) {
           </p>
         )}
 
-        <div className="mt-5 space-y-4">
+        <div className="mt-5 space-y-5">
           {comments.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               Aún no hay comentarios. ¡Sé el primero!
             </p>
           ) : (
-            comments.map((c) => (
-              <div key={c.id} className="flex gap-3">
-                <Avatar className="h-9 w-9">
-                  <AvatarFallback>{c.fullName.slice(0, 1)}</AvatarFallback>
-                </Avatar>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 text-sm">
-                    <Link
-                      to="/perfil/$username"
-                      params={{ username: c.username }}
-                      className="font-medium hover:text-primary"
-                    >
-                      {c.fullName}
-                    </Link>
-                    <span className="text-xs text-muted-foreground">
-                      {timeAgo(c.createdAt)}
-                    </span>
-                    <div className="ml-auto flex items-center gap-2">
-                      <ReportCommentDialog commentId={c.id} />
-                      {userId === c.userId && (
-                        <button
-                          type="button"
-                          onClick={() => removeComment.mutate(c.id)}
-                          className="text-muted-foreground hover:text-destructive"
-                          aria-label="Eliminar comentario"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  <p className="mt-1 whitespace-pre-wrap break-words text-sm">
-                    {c.content}
-                  </p>
-                </div>
-              </div>
-            ))
+            (byParent.get(null) ?? []).map((c) => renderComment(c))
           )}
         </div>
+
       </Card>
     </div>
   );
