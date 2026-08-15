@@ -48,8 +48,18 @@ export function ResourceInteractions({ resourceId }: { resourceId: string }) {
 
   const { data: comments = [] } = useQuery({
     queryKey: commentsKey,
-    queryFn: () => interactions.listComments(resourceId),
+    queryFn: () => interactions.listComments(resourceId, userId),
   });
+
+  const byParent = useMemo(() => {
+    const map = new Map<string | null, Comment[]>();
+    for (const c of comments) {
+      const key = c.parentId ?? null;
+      map.set(key, [...(map.get(key) ?? []), c]);
+    }
+    return map;
+  }, [comments]);
+
 
   const toggleFav = useMutation({
     mutationFn: () => interactions.toggleFavorite(resourceId, userId!),
