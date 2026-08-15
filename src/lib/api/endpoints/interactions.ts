@@ -10,6 +10,9 @@ export interface Comment {
   fullName: string;
   content: string;
   createdAt: string;
+  parentId: string | null;
+  score: number;
+  userVote: -1 | 0 | 1;
 }
 
 export interface Rating {
@@ -26,6 +29,7 @@ export interface RatingSummary {
 
 // In-memory mock state
 const favorites: Set<string> = new Set(); // `${userId}:${resourceId}`
+const votes = new Map<string, 1 | -1>(); // `${userId}:${commentId}`
 const comments: Comment[] = [
   {
     id: "c1",
@@ -35,6 +39,9 @@ const comments: Comment[] = [
     fullName: "Mateo Ramírez",
     content: "Excelente material, muy completo. ¡Gracias por compartir!",
     createdAt: new Date(Date.now() - 86_400_000 * 2).toISOString(),
+    parentId: null,
+    score: 7,
+    userVote: 0,
   },
   {
     id: "c2",
@@ -44,6 +51,21 @@ const comments: Comment[] = [
     fullName: "Sofía Pereyra",
     content: "Me sirvió mucho para preparar el final.",
     createdAt: new Date(Date.now() - 86_400_000).toISOString(),
+    parentId: null,
+    score: 3,
+    userVote: 0,
+  },
+  {
+    id: "c3",
+    resourceId: "r1",
+    userId: "u2",
+    username: "mateo.r",
+    fullName: "Mateo Ramírez",
+    content: "¡Igual acá! Las últimas páginas son oro puro.",
+    createdAt: new Date(Date.now() - 43_200_000).toISOString(),
+    parentId: "c2",
+    score: 2,
+    userVote: 0,
   },
 ];
 const ratings: Rating[] = [
@@ -55,6 +77,7 @@ const ratings: Rating[] = [
 function favKey(userId: string, resourceId: string) {
   return `${userId}:${resourceId}`;
 }
+
 
 export const interactions = {
   async isFavorite(resourceId: string, userId: string | null): Promise<boolean> {
@@ -101,13 +124,21 @@ export const interactions = {
     return apiFetch<Resource[]>(`/users/me/favorites`);
   },
 
-  async listComments(resourceId: string): Promise<Comment[]> {
+  async listComments(
+    resourceId: string,
+    userId?: string | null,
+  ): Promise<Comment[]> {
     if (USE_MOCKS) {
       await delay(150);
       return comments
         .filter((c) => c.resourceId === resourceId)
+        .map((c) => ({
+          ...c,
+          userVote: (userId ? (votes.get(`${userId}:${c.id}`) ?? 0) : 0) as -1 | 0 | 1,
+        }))
         .sort(
           (a, b) =>
+            b.score - a.score ||
             new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
         );
     }
@@ -118,6 +149,7 @@ export const interactions = {
     resourceId: string,
     userId: string,
     content: string,
+    parentId: string | null = null,
   ): Promise<Comment> {
     if (USE_MOCKS) {
       await delay(180);
@@ -130,15 +162,43 @@ export const interactions = {
         fullName: user?.fullName ?? "Anónimo",
         content,
         createdAt: new Date().toISOString(),
+        parentId,
+        score: 1,
+        userVote: 1,
       };
+      votes.set(`${userId}:${c.id}`, 1);
       comments.push(c);
       return c;
     }
     return apiFetch<Comment>(`/resources/${resourceId}/comments`, {
       method: "POST",
-      body: JSON.stringify({ content }),
+      body: JSON.stringify({ content, parentId }),
     });
   },
+
+  async voteComment(
+    commentId: string,
+    userId: string,
+    value: 1 | -1,
+  ): Promise<{ score: number; userVote: -1 | 0 | 1 }> {
+    if (USE_MOCKS) {
+      await delay(80);
+      const c = comments.find((x) => x.id === commentId);
+      if (!c) return { score: 0, userVote: 0 };
+      const key = `${userId}:${commentId}`;
+      const prev = votes.get(key) ?? 0;
+      const next = prev === value ? 0 : value;
+      c.score += next - prev;
+      if (next === 0) votes.delete(key);
+      else votes.set(key, next);
+      return { score: c.score, userVote: next };
+    }
+    return apiFetch<{ score: number; userVote: -1 | 0 | 1 }>(
+      `/comments/${commentId}/vote`,
+      { method: "POST", body: JSON.stringify({ value }) },
+    );
+  },
+
 
   async deleteComment(commentId: string): Promise<void> {
     if (USE_MOCKS) {
