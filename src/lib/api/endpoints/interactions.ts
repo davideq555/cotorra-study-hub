@@ -124,13 +124,21 @@ export const interactions = {
     return apiFetch<Resource[]>(`/users/me/favorites`);
   },
 
-  async listComments(resourceId: string): Promise<Comment[]> {
+  async listComments(
+    resourceId: string,
+    userId?: string | null,
+  ): Promise<Comment[]> {
     if (USE_MOCKS) {
       await delay(150);
       return comments
         .filter((c) => c.resourceId === resourceId)
+        .map((c) => ({
+          ...c,
+          userVote: userId ? (votes.get(`${userId}:${c.id}`) ?? 0) : 0,
+        }))
         .sort(
           (a, b) =>
+            b.score - a.score ||
             new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
         );
     }
@@ -141,6 +149,7 @@ export const interactions = {
     resourceId: string,
     userId: string,
     content: string,
+    parentId: string | null = null,
   ): Promise<Comment> {
     if (USE_MOCKS) {
       await delay(180);
@@ -153,15 +162,43 @@ export const interactions = {
         fullName: user?.fullName ?? "Anónimo",
         content,
         createdAt: new Date().toISOString(),
+        parentId,
+        score: 1,
+        userVote: 1,
       };
+      votes.set(`${userId}:${c.id}`, 1);
       comments.push(c);
       return c;
     }
     return apiFetch<Comment>(`/resources/${resourceId}/comments`, {
       method: "POST",
-      body: JSON.stringify({ content }),
+      body: JSON.stringify({ content, parentId }),
     });
   },
+
+  async voteComment(
+    commentId: string,
+    userId: string,
+    value: 1 | -1,
+  ): Promise<{ score: number; userVote: -1 | 0 | 1 }> {
+    if (USE_MOCKS) {
+      await delay(80);
+      const c = comments.find((x) => x.id === commentId);
+      if (!c) return { score: 0, userVote: 0 };
+      const key = `${userId}:${commentId}`;
+      const prev = votes.get(key) ?? 0;
+      const next = prev === value ? 0 : value;
+      c.score += next - prev;
+      if (next === 0) votes.delete(key);
+      else votes.set(key, next);
+      return { score: c.score, userVote: next };
+    }
+    return apiFetch<{ score: number; userVote: -1 | 0 | 1 }>(
+      `/comments/${commentId}/vote`,
+      { method: "POST", body: JSON.stringify({ value }) },
+    );
+  },
+
 
   async deleteComment(commentId: string): Promise<void> {
     if (USE_MOCKS) {
