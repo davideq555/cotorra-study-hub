@@ -134,7 +134,7 @@ export const interactions = {
         .filter((c) => c.resourceId === resourceId)
         .map((c) => ({
           ...c,
-          userVote: userId ? (votes.get(`${userId}:${c.id}`) ?? 0) : 0,
+          userVote: (userId ? (votes.get(`${userId}:${c.id}`) ?? 0) : 0) as -1 | 0 | 1,
         }))
         .sort(
           (a, b) =>
