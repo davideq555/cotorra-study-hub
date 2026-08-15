@@ -33,7 +33,7 @@ export function ResourceInteractions({ resourceId }: { resourceId: string }) {
 
   const favKey = ["favorite", resourceId, userId];
   const ratingKey = ["rating", resourceId, userId];
-  const commentsKey = ["comments", resourceId];
+  const commentsKey = ["comments", resourceId, userId];
 
   const { data: isFav = false } = useQuery({
     queryKey: favKey,
