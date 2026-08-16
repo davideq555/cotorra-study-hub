@@ -35,12 +35,13 @@ export function EmojiPickerButton({
           onEmojiSelect={(emoji) => {
             onSelect(emoji);
           }}
+          className="h-[420px]"
         >
           <EmojiPicker.Header>
             <EmojiPicker.Input placeholder="Buscar emoji…" />
           </EmojiPicker.Header>
           <EmojiPicker.Group>
-            <EmojiPicker.List containerHeight={320} />
+            <EmojiPicker.List containerHeight={360} />
           </EmojiPicker.Group>
         </EmojiPicker>
       </PopoverContent>
