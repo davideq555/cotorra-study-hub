@@ -1,9 +1,7 @@
-import { Suspense, lazy, useState } from "react";
 import { Smile } from "lucide-react";
+import { EmojiPicker } from "@ferrucc-io/emoji-picker";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-
-const EmojiPicker = lazy(() => import("emoji-picker-react"));
 
 export function EmojiPickerButton({
   onSelect,
@@ -12,10 +10,8 @@ export function EmojiPickerButton({
   onSelect: (emoji: string) => void;
   label?: string;
 }) {
-  const [open, setOpen] = useState(false);
-
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover>
       <PopoverTrigger asChild>
         <Button
           type="button"
@@ -28,26 +24,25 @@ export function EmojiPickerButton({
           <Smile className="h-4 w-4" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-auto border-none bg-transparent p-0 shadow-none">
-        <Suspense
-          fallback={
-            <div className="rounded-md border bg-popover p-4 text-sm text-muted-foreground">
-              Cargando emojis…
-            </div>
-          }
+      <PopoverContent
+        align="start"
+        sideOffset={8}
+        className="w-auto border-none bg-transparent p-0 shadow-none"
+      >
+        <EmojiPicker
+          emojisPerRow={10}
+          emojiSize={28}
+          onEmojiSelect={(emoji) => {
+            onSelect(emoji);
+          }}
         >
-          <EmojiPicker
-            lazyLoadEmojis
-            width={320}
-            height={380}
-            searchPlaceholder="Buscar emoji…"
-            previewConfig={{ showPreview: false }}
-            onEmojiClick={(e) => {
-              onSelect(e.emoji);
-              setOpen(false);
-            }}
-          />
-        </Suspense>
+          <EmojiPicker.Header>
+            <EmojiPicker.Input placeholder="Buscar emoji…" />
+          </EmojiPicker.Header>
+          <EmojiPicker.Group>
+            <EmojiPicker.List containerHeight={320} />
+          </EmojiPicker.Group>
+        </EmojiPicker>
       </PopoverContent>
     </Popover>
   );
