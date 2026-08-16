@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Smile } from "lucide-react";
 import { EmojiPicker } from "@ferrucc-io/emoji-picker";
 import { Button } from "@/components/ui/button";
@@ -10,8 +11,10 @@ export function EmojiPickerButton({
   onSelect: (emoji: string) => void;
   label?: string;
 }) {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
           type="button"
@@ -34,6 +37,7 @@ export function EmojiPickerButton({
           emojiSize={28}
           onEmojiSelect={(emoji) => {
             onSelect(emoji);
+            setOpen(false);
           }}
           className="h-[420px]"
         >
