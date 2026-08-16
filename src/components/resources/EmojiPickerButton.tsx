@@ -1,5 +1,5 @@
 import { Smile } from "lucide-react";
-import { EmojiPicker } from "@ferrucc-io/emoji-picker/dist/index.js";
+import { EmojiPicker } from "@ferrucc-io/emoji-picker";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
