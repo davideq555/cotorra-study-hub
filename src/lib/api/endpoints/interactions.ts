@@ -369,12 +369,89 @@ export const interactions = {
   ): Promise<{ ok: true }> {
     if (USE_MOCKS) {
       await delay(180);
+      const c = comments.find((x) => x.id === commentId);
+      pushReport("comment", commentId, c?.content ?? "Comentario", payload);
       return { ok: true };
     }
     return apiFetch<{ ok: true }>(`/comments/${commentId}/report`, {
       method: "POST",
       body: JSON.stringify(payload),
     });
+  },
+
+  async listReports(
+    params: {
+      q?: string;
+      target?: ReportTarget;
+      status?: ReportStatus;
+      page?: number;
+      pageSize?: number;
+    } = {},
+  ): Promise<{
+    items: Report[];
+    total: number;
+    page: number;
+    pageSize: number;
+  }> {
+    const page = params.page ?? 1;
+    const pageSize = params.pageSize ?? 10;
+    if (USE_MOCKS) {
+      await delay(200);
+      let items = [...reports];
+      if (params.q) {
+        const q = params.q.toLowerCase();
+        items = items.filter(
+          (r) =>
+            r.targetTitle.toLowerCase().includes(q) ||
+            r.reporterUsername.toLowerCase().includes(q) ||
+            (r.detail ?? "").toLowerCase().includes(q),
+        );
+      }
+      if (params.target) items = items.filter((r) => r.target === params.target);
+      if (params.status) items = items.filter((r) => r.status === params.status);
+      items.sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      );
+      const total = items.length;
+      return {
+        items: items.slice((page - 1) * pageSize, page * pageSize),
+        total,
+        page,
+        pageSize,
+      };
+    }
+    const search = new URLSearchParams();
+    Object.entries({ ...params, page, pageSize }).forEach(([k, v]) => {
+      if (v !== undefined && v !== "") search.set(k, String(v));
+    });
+    return apiFetch(`/reports?${search.toString()}`);
+  },
+
+  async setReportStatus(
+    reportId: string,
+    status: ReportStatus,
+  ): Promise<Report | null> {
+    if (USE_MOCKS) {
+      await delay(150);
+      const r = reports.find((x) => x.id === reportId);
+      if (r) r.status = status;
+      return r ?? null;
+    }
+    return apiFetch<Report>(`/reports/${reportId}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    });
+  },
+
+  async deleteReport(reportId: string): Promise<void> {
+    if (USE_MOCKS) {
+      await delay(120);
+      const i = reports.findIndex((x) => x.id === reportId);
+      if (i >= 0) reports.splice(i, 1);
+      return;
+    }
+    await apiFetch<void>(`/reports/${reportId}`, { method: "DELETE" });
   },
 };
 
