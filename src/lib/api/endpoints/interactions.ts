@@ -15,6 +15,40 @@ export interface Comment {
   userVote: -1 | 0 | 1;
 }
 
+export type ReportTarget = "resource" | "comment";
+export type ReportStatus = "PENDIENTE" | "RESUELTO" | "DESCARTADO";
+
+export const REPORT_STATUS_LABEL: Record<ReportStatus, string> = {
+  PENDIENTE: "Pendiente",
+  RESUELTO: "Resuelto",
+  DESCARTADO: "Descartado",
+};
+
+export const REPORT_REASON_LABEL: Record<string, string> = {
+  copyright: "Infracción de copyright",
+  duplicado: "Contenido duplicado",
+  mal_etiquetado: "Recurso mal etiquetado",
+  desnudez: "Contenido inapropiado",
+  spam: "Spam o publicidad",
+  ofensivo: "Lenguaje ofensivo",
+  acoso: "Acoso o discurso de odio",
+  inapropiado: "Contenido inapropiado",
+  desinformacion: "Información falsa",
+  otros: "Otros",
+};
+
+export interface Report {
+  id: string;
+  target: ReportTarget;
+  targetId: string;
+  targetTitle: string;
+  reason: string;
+  detail?: string;
+  reporterUsername: string;
+  status: ReportStatus;
+  createdAt: string;
+}
+
 export interface Rating {
   userId: string;
   resourceId: string;
@@ -73,6 +107,70 @@ const ratings: Rating[] = [
   { userId: "u3", resourceId: "r1", stars: 4 },
   { userId: "u4", resourceId: "r1", stars: 5 },
 ];
+
+const reports: Report[] = [
+  {
+    id: "rp1",
+    target: "resource",
+    targetId: mockResources[0]?.id ?? "r1",
+    targetTitle: mockResources[0]?.title ?? "Recurso",
+    reason: "copyright",
+    detail: "Es material de una editorial.",
+    reporterUsername: "mateo.r",
+    status: "PENDIENTE",
+    createdAt: new Date(Date.now() - 86_400_000 * 3).toISOString(),
+  },
+  {
+    id: "rp2",
+    target: "resource",
+    targetId: mockResources[2]?.id ?? "r3",
+    targetTitle: mockResources[2]?.title ?? "Recurso",
+    reason: "mal_etiquetado",
+    reporterUsername: "sofi.med",
+    status: "PENDIENTE",
+    createdAt: new Date(Date.now() - 86_400_000 * 2).toISOString(),
+  },
+  {
+    id: "rp3",
+    target: "comment",
+    targetId: "c1",
+    targetTitle: "Excelente material, muy completo. ¡Gracias por compartir!",
+    reason: "spam",
+    reporterUsername: "lucia.dev",
+    status: "RESUELTO",
+    createdAt: new Date(Date.now() - 86_400_000 * 8).toISOString(),
+  },
+  {
+    id: "rp4",
+    target: "comment",
+    targetId: "c2",
+    targetTitle: "Me sirvió mucho para preparar el final.",
+    reason: "otros",
+    detail: "Repite el mismo mensaje en varios recursos.",
+    reporterUsername: "mateo.r",
+    status: "DESCARTADO",
+    createdAt: new Date(Date.now() - 86_400_000 * 12).toISOString(),
+  },
+];
+
+function pushReport(
+  target: ReportTarget,
+  targetId: string,
+  targetTitle: string,
+  payload: { reason: string; detail?: string },
+) {
+  reports.unshift({
+    id: `rp${reports.length + 1}_${Date.now()}`,
+    target,
+    targetId,
+    targetTitle,
+    reason: payload.reason,
+    detail: payload.detail,
+    reporterUsername: "vos",
+    status: "PENDIENTE",
+    createdAt: new Date().toISOString(),
+  });
+}
 
 function favKey(userId: string, resourceId: string) {
   return `${userId}:${resourceId}`;
@@ -255,6 +353,8 @@ export const interactions = {
   ): Promise<{ ok: true }> {
     if (USE_MOCKS) {
       await delay(180);
+      const r = mockResources.find((x) => x.id === resourceId);
+      pushReport("resource", resourceId, r?.title ?? "Recurso", payload);
       return { ok: true };
     }
     return apiFetch<{ ok: true }>(`/resources/${resourceId}/report`, {
