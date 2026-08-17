@@ -22,6 +22,7 @@ import { Route as RecursosSubirRouteImport } from './routes/recursos.subir'
 import { Route as RecursosIdRouteImport } from './routes/recursos.$id'
 import { Route as PerfilUsernameRouteImport } from './routes/perfil.$username'
 import { Route as AdminUsuariosRouteImport } from './routes/admin.usuarios'
+import { Route as AdminReportesRouteImport } from './routes/admin.reportes'
 import { Route as AdminRecursosRouteImport } from './routes/admin.recursos'
 import { Route as RecursosIdEditarRouteImport } from './routes/recursos.$id.editar'
 
@@ -90,6 +91,11 @@ const AdminUsuariosRoute = AdminUsuariosRouteImport.update({
   path: '/admin/usuarios',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminReportesRoute = AdminReportesRouteImport.update({
+  id: '/admin/reportes',
+  path: '/admin/reportes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminRecursosRoute = AdminRecursosRouteImport.update({
   id: '/admin/recursos',
   path: '/admin/recursos',
@@ -111,6 +117,7 @@ export interface FileRoutesByFullPath {
   '/recursos': typeof RecursosRouteWithChildren
   '/registro': typeof RegistroRoute
   '/admin/recursos': typeof AdminRecursosRoute
+  '/admin/reportes': typeof AdminReportesRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/perfil/$username': typeof PerfilUsernameRoute
   '/recursos/$id': typeof RecursosIdRouteWithChildren
@@ -127,6 +134,7 @@ export interface FileRoutesByTo {
   '/recuperar-password': typeof RecuperarPasswordRoute
   '/registro': typeof RegistroRoute
   '/admin/recursos': typeof AdminRecursosRoute
+  '/admin/reportes': typeof AdminReportesRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/perfil/$username': typeof PerfilUsernameRoute
   '/recursos/$id': typeof RecursosIdRouteWithChildren
@@ -145,6 +153,7 @@ export interface FileRoutesById {
   '/recursos': typeof RecursosRouteWithChildren
   '/registro': typeof RegistroRoute
   '/admin/recursos': typeof AdminRecursosRoute
+  '/admin/reportes': typeof AdminReportesRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/perfil/$username': typeof PerfilUsernameRoute
   '/recursos/$id': typeof RecursosIdRouteWithChildren
@@ -164,6 +173,7 @@ export interface FileRouteTypes {
     | '/recursos'
     | '/registro'
     | '/admin/recursos'
+    | '/admin/reportes'
     | '/admin/usuarios'
     | '/perfil/$username'
     | '/recursos/$id'
@@ -180,6 +190,7 @@ export interface FileRouteTypes {
     | '/recuperar-password'
     | '/registro'
     | '/admin/recursos'
+    | '/admin/reportes'
     | '/admin/usuarios'
     | '/perfil/$username'
     | '/recursos/$id'
@@ -197,6 +208,7 @@ export interface FileRouteTypes {
     | '/recursos'
     | '/registro'
     | '/admin/recursos'
+    | '/admin/reportes'
     | '/admin/usuarios'
     | '/perfil/$username'
     | '/recursos/$id'
@@ -215,6 +227,7 @@ export interface RootRouteChildren {
   RecursosRoute: typeof RecursosRouteWithChildren
   RegistroRoute: typeof RegistroRoute
   AdminRecursosRoute: typeof AdminRecursosRoute
+  AdminReportesRoute: typeof AdminReportesRoute
   AdminUsuariosRoute: typeof AdminUsuariosRoute
   PerfilUsernameRoute: typeof PerfilUsernameRoute
 }
@@ -312,6 +325,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUsuariosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/reportes': {
+      id: '/admin/reportes'
+      path: '/admin/reportes'
+      fullPath: '/admin/reportes'
+      preLoaderRoute: typeof AdminReportesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/recursos': {
       id: '/admin/recursos'
       path: '/admin/recursos'
@@ -367,6 +387,7 @@ const rootRouteChildren: RootRouteChildren = {
   RecursosRoute: RecursosRouteWithChildren,
   RegistroRoute: RegistroRoute,
   AdminRecursosRoute: AdminRecursosRoute,
+  AdminReportesRoute: AdminReportesRoute,
   AdminUsuariosRoute: AdminUsuariosRoute,
   PerfilUsernameRoute: PerfilUsernameRoute,
 }
