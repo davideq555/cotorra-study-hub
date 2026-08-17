@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Search, Upload, LogOut, User as UserIcon, ShieldCheck } from "lucide-react";
+import { Search, Upload, LogOut, User as UserIcon, ShieldCheck, Flag } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -126,11 +126,18 @@ export function Navbar() {
                     Dashboard
                   </DropdownMenuItem>
                   {["admin", "colaborador", "docente"].includes(user.role) && (
-                    <DropdownMenuItem
-                      onClick={() => navigate({ to: "/admin/recursos" })}
-                    >
-                      <ShieldCheck className="mr-2 h-4 w-4" /> Administrar recursos
-                    </DropdownMenuItem>
+                    <>
+                      <DropdownMenuItem
+                        onClick={() => navigate({ to: "/admin/recursos" })}
+                      >
+                        <ShieldCheck className="mr-2 h-4 w-4" /> Administrar recursos
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => navigate({ to: "/admin/reportes" })}
+                      >
+                        <Flag className="mr-2 h-4 w-4" /> Administrar reportes
+                      </DropdownMenuItem>
+                    </>
                   )}
                   {user.role === "admin" && (
                     <DropdownMenuItem
