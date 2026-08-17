@@ -31,11 +31,11 @@ export function ProfileSettings({ user }: Props) {
   return (
     <Tabs defaultValue="datos" className="w-full">
       <TabsList className="flex h-auto w-full max-w-full justify-start gap-1 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:w-auto">
-        <TabsTrigger value="datos">Datos personales</TabsTrigger>
-        <TabsTrigger value="password">Contraseña</TabsTrigger>
-        <TabsTrigger value="careers">Carreras</TabsTrigger>
-        <TabsTrigger value="materias">Materias</TabsTrigger>
-        <TabsTrigger value="role">Solicitar rol</TabsTrigger>
+        <TabsTrigger value="datos" className="shrink-0 text-xs sm:text-sm">Datos personales</TabsTrigger>
+        <TabsTrigger value="password" className="shrink-0 text-xs sm:text-sm">Contraseña</TabsTrigger>
+        <TabsTrigger value="careers" className="shrink-0 text-xs sm:text-sm">Carreras</TabsTrigger>
+        <TabsTrigger value="materias" className="shrink-0 text-xs sm:text-sm">Materias</TabsTrigger>
+        <TabsTrigger value="role" className="shrink-0 text-xs sm:text-sm">Solicitar rol</TabsTrigger>
       </TabsList>
 
       <TabsContent value="datos" className="mt-4">
