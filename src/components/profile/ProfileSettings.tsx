@@ -30,7 +30,7 @@ interface Props {
 export function ProfileSettings({ user }: Props) {
   return (
     <Tabs defaultValue="datos" className="w-full">
-      <TabsList className="flex flex-wrap">
+      <TabsList className="flex h-auto w-full max-w-full justify-start gap-1 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:w-auto">
         <TabsTrigger value="datos">Datos personales</TabsTrigger>
         <TabsTrigger value="password">Contraseña</TabsTrigger>
         <TabsTrigger value="careers">Carreras</TabsTrigger>
