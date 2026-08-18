@@ -4,7 +4,7 @@ import {
   Upload,
   LogOut,
   User as UserIcon,
-  ShieldCheck,
+  
   Flag,
   LayoutDashboard,
   FileStack,
