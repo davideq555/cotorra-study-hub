@@ -140,7 +140,7 @@ export function Navbar() {
                       <DropdownMenuItem
                         onClick={() => navigate({ to: "/admin/recursos" })}
                       >
-                        <ShieldCheck className="mr-2 h-4 w-4" /> Administrar recursos
+                        <FileStack className="mr-2 h-4 w-4" /> Administrar recursos
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onClick={() => navigate({ to: "/admin/reportes" })}
@@ -153,7 +153,7 @@ export function Navbar() {
                     <DropdownMenuItem
                       onClick={() => navigate({ to: "/admin/usuarios" })}
                     >
-                      <ShieldCheck className="mr-2 h-4 w-4" /> Administrar usuarios
+                      <Users className="mr-2 h-4 w-4" /> Administrar usuarios
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuSeparator />
