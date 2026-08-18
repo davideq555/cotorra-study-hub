@@ -1,5 +1,5 @@
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+
 import type { User, UserStats } from "@/lib/api/types";
 
 interface Props {
@@ -28,9 +28,6 @@ export function ProfileHeader({ user, stats }: Props) {
             </p>
           </div>
         </div>
-        <Button variant="outline" size="sm">
-          Seguir
-        </Button>
       </div>
 
       {user.bio && (
