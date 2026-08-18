@@ -82,11 +82,10 @@ function DatosForm({ user }: { user: User }) {
   const qc = useQueryClient();
   const [fullName, setFullName] = useState(user.fullName);
   const [bio, setBio] = useState(user.bio ?? "");
-  const [university, setUniversity] = useState(user.university ?? "");
 
   const mutation = useMutation({
     mutationFn: () =>
-      users.updateProfile(user.username, { fullName, bio, university }),
+      users.updateProfile(user.username, { fullName, bio }),
     onSuccess: () => {
       toast.success("Perfil actualizado");
       qc.invalidateQueries({ queryKey: ["user", user.username] });
