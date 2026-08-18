@@ -100,10 +100,6 @@ function DatosForm({ user }: { user: User }) {
         <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} />
       </div>
       <div className="grid gap-2">
-        <Label htmlFor="university">Universidad</Label>
-        <Input id="university" value={university} onChange={(e) => setUniversity(e.target.value)} />
-      </div>
-      <div className="grid gap-2">
         <Label htmlFor="bio">Bio</Label>
         <Textarea id="bio" rows={4} value={bio} onChange={(e) => setBio(e.target.value)} />
       </div>
