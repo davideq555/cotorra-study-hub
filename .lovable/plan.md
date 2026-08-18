@@ -1,45 +1,30 @@
-## Editar y eliminar recursos desde el Dashboard
+# Plan: Hero dinámico de Cotorra
 
-### UX propuesta
+## Objetivo
+Darle más vida y dinamismo a la sección hero del landing (`/`) sin agregar funcionalidad nueva, manteniendo el buscador como foco principal.
 
-En el tab **"Mis recursos"** del dashboard, cada `ResourceCard` (cuando se renderiza en contexto "owner") muestra un menú de acciones en la esquina superior derecha — un botón con ícono de tres puntos (`MoreVertical`) que abre un `DropdownMenu` con tres opciones:
+## Propuestas de diseño
 
-- **Ver** → navega a `/recursos/$id` (vista pública del recurso)
-- **Editar** → navega a `/recursos/$id/editar`
-- **Eliminar** → abre un `AlertDialog` de confirmación; al confirmar, dispara la mutación y refresca la lista
+Se generaron 3 direcciones visuales para la misma sección hero:
 
-Esto mantiene la card limpia (mismo layout que ya existe) y solo agrega un control discreto visible al dueño. Alternativa descartada: botones inline siempre visibles — saturaría visualmente la card.
+- **v1: Modern glass search** — buscador grande con glassmorphism, gradiente de fondo sutil y tags "Tendencias hoy".
+- **v2: Modern dynamic search** — título más impactante, badge con pulso, tags de recursos con iconos y movimiento sutil.
+- **v3: Tech-forward glassmorphism** — versión con tipografía más grande, gradiente en el texto, aura luminosa y chips de recursos con iconos.
 
-```text
-┌─────────────────────────────────────┐
-│ [Apunte] [PDF]            hoy  [⋮] │  ← menú nuevo
-│                                     │
-│ Algoritmos — Apuntes completos 2022 │
-│ Material compartido...              │
-│ ...                                 │
-└─────────────────────────────────────┘
-```
+Cada una conserva: título + descripción + buscador + tipos de recursos rápidos. Ninguna usa videos, carruseles ni ilustraciones de stock.
 
-### Cambios técnicos
+## Implementación prevista
 
-1. **`ResourceCard`** — agregar prop opcional `owner?: boolean`. Cuando es `true`, renderiza el `DropdownMenu` con Ver / Editar / Eliminar + `AlertDialog` de confirmación.
-2. **`ResourceGrid`** — pasar `owner` hacia abajo (prop opcional, default `false`).
-3. **`dashboard.tsx`** — pasar `owner` al `ResourceGrid` del tab "Mis recursos".
-4. **`resources` endpoint (`src/lib/api/endpoints/resources.ts`)** — agregar:
-   - `update(id, payload)` → `PUT /resources/:id` (mismo schema del create)
-   - `remove(id)` → `DELETE /resources/:id`
-   - Versión mock: muta el array `mockResources` en memoria.
-5. **Nueva ruta `src/routes/recursos.$id.editar.tsx`** — reutiliza el formulario de `recursos.subir.tsx` extrayéndolo a un componente compartido `ResourceForm` (con prop `mode: "create" | "edit"` y `initialValues`). Carga el recurso con `useQuery` y precarga el form.
-6. **Refactor menor**: mover el contenido del form de `recursos.subir.tsx` a `src/components/resources/ResourceForm.tsx` para reutilizarlo en crear y editar.
-7. **Invalidación**: tras editar/eliminar, invalidar `["resources", "byUser", username]` y `["resource", id]` con `useQueryClient`.
-8. **Toast** con `sonner` para feedback de éxito/error.
+Una vez que elijas una dirección, la implementaré en `src/routes/index.tsx` usando:
 
-### Permisos
+- Tokens de color de `src/styles.css` (sin hardcodear colores).
+- `framer-motion` (ya disponible en el proyecto) para las entradas suaves y microinteracciones.
+- Estructura actual sin desplazar las secciones inferiores (stats, populares, cómo funciona, CTA).
 
-Solo se muestra el menú en el dashboard del usuario (contexto owner). En `/recursos` público y en otros perfiles, la card sigue sin menú. La validación real de propiedad la hace el backend.
+## Cambios en archivos
 
-### Archivos
+- `src/routes/index.tsx`: reescribir la sección hero, título, badge, buscador, tags y posibles animaciones.
 
-- editar: `src/components/resources/ResourceCard.tsx`, `ResourceGrid.tsx`, `src/routes/dashboard.tsx`, `src/lib/api/endpoints/resources.ts`, `src/lib/api/mocks.ts`
-- crear: `src/components/resources/ResourceForm.tsx`, `src/routes/recursos.$id.editar.tsx`
-- refactor: `src/routes/recursos.subir.tsx` (usar `ResourceForm`)
+## Tiempo estimado
+
+1 sesión de trabajo (turno actual), asumiendo que se confirma una dirección.
