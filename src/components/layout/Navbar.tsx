@@ -1,5 +1,15 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Search, Upload, LogOut, User as UserIcon, ShieldCheck, Flag } from "lucide-react";
+import {
+  Search,
+  Upload,
+  LogOut,
+  User as UserIcon,
+  ShieldCheck,
+  Flag,
+  LayoutDashboard,
+  FileStack,
+  Users,
+} from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -123,7 +133,7 @@ export function Navbar() {
                   <DropdownMenuItem
                     onClick={() => navigate({ to: "/dashboard" })}
                   >
-                    Dashboard
+                    <LayoutDashboard className="mr-2 h-4 w-4" /> Dashboard
                   </DropdownMenuItem>
                   {["admin", "colaborador", "docente"].includes(user.role) && (
                     <>
