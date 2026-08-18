@@ -1,5 +1,5 @@
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+
 import type { User, UserStats } from "@/lib/api/types";
 
 interface Props {
