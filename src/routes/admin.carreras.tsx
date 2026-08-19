@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { ChevronDown, ChevronRight, Plus, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -173,8 +173,8 @@ function AdminCareersPage() {
               </TableRow>
             )}
             {pageItems.map((c) => (
-              <>
-                <TableRow key={c.nombre}>
+              <Fragment key={c.nombre}>
+                <TableRow>
                   <TableCell>
                     <Button
                       size="icon"
@@ -202,7 +202,7 @@ function AdminCareersPage() {
                   </TableCell>
                 </TableRow>
                 {expanded === c.nombre && (
-                  <TableRow key={`${c.nombre}-materias`}>
+                  <TableRow>
                     <TableCell colSpan={4} className="bg-muted/40">
                       {c.materias.length === 0 ? (
                         <p className="py-2 text-sm text-muted-foreground">
@@ -233,7 +233,7 @@ function AdminCareersPage() {
                     </TableCell>
                   </TableRow>
                 )}
-              </>
+              </Fragment>
             ))}
           </TableBody>
         </Table>
