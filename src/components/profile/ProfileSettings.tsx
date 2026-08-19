@@ -30,7 +30,7 @@ interface Props {
 export function ProfileSettings({ user }: Props) {
   return (
     <Tabs defaultValue="datos" className="w-full">
-      <TabsList className="flex flex-wrap">
+      <TabsList className="flex h-auto min-h-9 flex-wrap">
         <TabsTrigger value="datos">Datos personales</TabsTrigger>
         <TabsTrigger value="password">Contraseña</TabsTrigger>
         <TabsTrigger value="careers">Carreras</TabsTrigger>
