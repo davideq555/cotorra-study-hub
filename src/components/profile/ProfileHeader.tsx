@@ -39,7 +39,7 @@ export function ProfileHeader({ user, stats }: Props) {
           {[
             { l: "Subidas", v: stats.uploads },
             { l: "Descargas", v: stats.downloads },
-            { l: "Likes", v: stats.likes },
+            { l: "Total favoritos", v: stats.likes },
             { l: "Puntos", v: stats.points },
           ].map((s) => (
             <div
