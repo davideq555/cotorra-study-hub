@@ -101,6 +101,8 @@ export interface Materia {
   id: number;
   nombre: string;
   carrera: string;
+  tipo?: "OBLIGATORIA" | "OPTATIVA" | "CAMBIO_PLAN";
+  anio?: number;
 }
 
 export const mockMaterias: Materia[] = Object.entries(subjects).flatMap(

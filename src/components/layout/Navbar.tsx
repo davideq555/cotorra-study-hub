@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   FileStack,
   Users,
+  GraduationCap,
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -150,11 +151,18 @@ export function Navbar() {
                     </>
                   )}
                   {user.role === "admin" && (
-                    <DropdownMenuItem
-                      onClick={() => navigate({ to: "/admin/usuarios" })}
-                    >
-                      <Users className="mr-2 h-4 w-4" /> Administrar usuarios
-                    </DropdownMenuItem>
+                    <>
+                      <DropdownMenuItem
+                        onClick={() => navigate({ to: "/admin/usuarios" })}
+                      >
+                        <Users className="mr-2 h-4 w-4" /> Administrar usuarios
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => navigate({ to: "/admin/carreras" })}
+                      >
+                        <GraduationCap className="mr-2 h-4 w-4" /> Administrar carreras
+                      </DropdownMenuItem>
+                    </>
                   )}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
