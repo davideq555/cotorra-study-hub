@@ -22,11 +22,14 @@ export function BirdsBackground({ className }: { className?: string }) {
 
     (async () => {
       const THREE = await import("three");
-      const mod: unknown = await import("vanta/dist/vanta.birds.min");
       type Factory = (o: object) => { destroy: () => void };
-      const raw = mod as { default?: unknown };
-      const inner = (raw.default ?? raw) as { default?: unknown };
-      const BIRDS = (typeof inner === "function" ? inner : inner.default) as Factory;
+      const w = window as unknown as {
+        THREE?: unknown;
+        VANTA?: { BIRDS?: Factory };
+      };
+      w.THREE = THREE;
+      await import("vanta/dist/vanta.birds.min");
+      const BIRDS = w.VANTA?.BIRDS;
       if (typeof BIRDS !== "function") return;
       if (cancelled || !ref.current) return;
 
