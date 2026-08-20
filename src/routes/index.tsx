@@ -54,10 +54,10 @@ function Landing() {
     <div>
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-border">
-        <BirdsBackground className="absolute inset-0 -z-20" />
+        <BirdsBackground className="absolute inset-0 -z-10" />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 -z-10 opacity-60"
+          className="pointer-events-none absolute inset-0 -z-20 opacity-60"
           style={{
             backgroundImage:
               "radial-gradient(60% 50% at 50% 0%, color-mix(in oklab, var(--color-primary) 22%, transparent), transparent)",
