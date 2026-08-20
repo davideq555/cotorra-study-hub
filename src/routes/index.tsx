@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ResourceGrid } from "@/components/resources/ResourceGrid";
+import { BirdsBackground } from "@/components/common/BirdsBackground";
 import { resources } from "@/lib/api/endpoints/resources";
 import { RESOURCE_TYPES, RESOURCE_TYPE_LABEL } from "@/lib/api/types";
 
@@ -53,6 +54,7 @@ function Landing() {
     <div>
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-border">
+        <BirdsBackground className="absolute inset-0 -z-20" />
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 -z-10 opacity-60"
@@ -61,7 +63,7 @@ function Landing() {
               "radial-gradient(60% 50% at 50% 0%, color-mix(in oklab, var(--color-primary) 22%, transparent), transparent)",
           }}
         />
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:py-24 text-center">
+        <div className="pointer-events-none relative mx-auto max-w-6xl px-4 py-16 sm:py-24 text-center [&_a]:pointer-events-auto [&_button]:pointer-events-auto [&_input]:pointer-events-auto">
           <Badge
             variant="secondary"
             className="mb-6 bg-primary-soft text-foreground"
