@@ -47,15 +47,15 @@ export function BirdsBackground({ className }: { className?: string }) {
         backgroundAlpha: 0,
         backgroundColor: theme === "dark" ? 0x14201a : 0xfbfdfa,
         color1: 0x7ed957,
-        color2: theme === "dark" ? 0x2f9e57 : 0xbdf08f,
+        color2: theme === "dark" ? 0x3fbf72 : 0x4fa832,
         colorMode: "lerpGradient",
-        birdSize: 1.1,
-        wingSpan: 22,
+        birdSize: 1.5,
+        wingSpan: 26,
         speedLimit: 4,
-        separation: 40,
-        alignment: 30,
+        separation: 45,
+        alignment: 35,
         cohesion: 25,
-        quantity: 3,
+        quantity: 4,
       });
     })();
 
