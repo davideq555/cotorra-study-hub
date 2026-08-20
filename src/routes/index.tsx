@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ResourceGrid } from "@/components/resources/ResourceGrid";
+import { BirdsBackground } from "@/components/common/BirdsBackground";
 import { resources } from "@/lib/api/endpoints/resources";
 import { RESOURCE_TYPES, RESOURCE_TYPE_LABEL } from "@/lib/api/types";
 
