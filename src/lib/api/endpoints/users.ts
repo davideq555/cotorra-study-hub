@@ -24,6 +24,7 @@ export interface ChangePasswordInput {
 }
 
 const followedMock: Record<string, number[]> = {};
+const teacherSubjectsMock: Record<string, number[]> = {};
 
 export const users = {
   async getProfile(username: string): Promise<User | undefined> {
