@@ -24,6 +24,7 @@ export interface ChangePasswordInput {
 }
 
 const followedMock: Record<string, number[]> = {};
+const teacherSubjectsMock: Record<string, number[]> = {};
 
 export const users = {
   async getProfile(username: string): Promise<User | undefined> {
@@ -169,6 +170,26 @@ export const users = {
       method: follow ? "POST" : "DELETE",
     });
     return users.followedSubjects(username);
+  },
+
+  async teacherSubjects(id: string): Promise<number[]> {
+    if (USE_MOCKS) {
+      await delay(120);
+      return [...(teacherSubjectsMock[id] ?? [])];
+    }
+    return apiFetch<number[]>(`/admin/users/${id}/materias`);
+  },
+
+  async setTeacherSubjects(id: string, materiaIds: number[]): Promise<number[]> {
+    if (USE_MOCKS) {
+      await delay(250);
+      teacherSubjectsMock[id] = [...materiaIds];
+      return [...materiaIds];
+    }
+    return apiFetch<number[]>(`/admin/users/${id}/materias`, {
+      method: "PUT",
+      body: JSON.stringify({ materiaIds }),
+    });
   },
 
   async remove(id: string): Promise<void> {
