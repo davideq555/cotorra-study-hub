@@ -100,6 +100,18 @@ function AdminUsersPage() {
       }),
   });
 
+  const { data: materias } = useQuery({
+    queryKey: ["materias"],
+    queryFn: () => usersApi.materias(),
+  });
+
+  const filteredMaterias = useMemo(() => {
+    const list = materias ?? [];
+    if (!subjectQuery.trim()) return list;
+    const s = subjectQuery.toLowerCase();
+    return list.filter((m) => m.nombre.toLowerCase().includes(s));
+  }, [materias, subjectQuery]);
+
   const invalidate = () => qc.invalidateQueries({ queryKey: ["admin-users"] });
 
   const handleVerify = async (u: User) => {
