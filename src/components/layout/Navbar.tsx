@@ -10,6 +10,7 @@ import {
   FileStack,
   Users,
   GraduationCap,
+  ShieldCheck,
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
