@@ -74,6 +74,11 @@ function AdminUsersPage() {
   const [page, setPage] = useState(1);
   const pageSize = 10;
   const [toDelete, setToDelete] = useState<User | null>(null);
+  const [subjectsUser, setSubjectsUser] = useState<User | null>(null);
+  const [subjectIds, setSubjectIds] = useState<number[]>([]);
+  const [subjectQuery, setSubjectQuery] = useState("");
+  const [loadingSubjects, setLoadingSubjects] = useState(false);
+  const [savingSubjects, setSavingSubjects] = useState(false);
 
   useEffect(() => {
     if (!loading && (!user || user.role !== "admin")) {
