@@ -10,6 +10,7 @@ import {
   FileStack,
   Users,
   GraduationCap,
+  ShieldCheck,
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -161,6 +162,11 @@ export function Navbar() {
                         onClick={() => navigate({ to: "/admin/carreras" })}
                       >
                         <GraduationCap className="mr-2 h-4 w-4" /> Administrar carreras
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => navigate({ to: "/admin/roles" })}
+                      >
+                        <ShieldCheck className="mr-2 h-4 w-4" /> Administrar roles
                       </DropdownMenuItem>
                     </>
                   )}

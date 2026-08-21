@@ -22,6 +22,7 @@ import { Route as RecursosSubirRouteImport } from './routes/recursos.subir'
 import { Route as RecursosIdRouteImport } from './routes/recursos.$id'
 import { Route as PerfilUsernameRouteImport } from './routes/perfil.$username'
 import { Route as AdminUsuariosRouteImport } from './routes/admin.usuarios'
+import { Route as AdminRolesRouteImport } from './routes/admin.roles'
 import { Route as AdminReportesRouteImport } from './routes/admin.reportes'
 import { Route as AdminRecursosRouteImport } from './routes/admin.recursos'
 import { Route as AdminCarrerasRouteImport } from './routes/admin.carreras'
@@ -92,6 +93,11 @@ const AdminUsuariosRoute = AdminUsuariosRouteImport.update({
   path: '/admin/usuarios',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRolesRoute = AdminRolesRouteImport.update({
+  id: '/admin/roles',
+  path: '/admin/roles',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminReportesRoute = AdminReportesRouteImport.update({
   id: '/admin/reportes',
   path: '/admin/reportes',
@@ -125,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/admin/carreras': typeof AdminCarrerasRoute
   '/admin/recursos': typeof AdminRecursosRoute
   '/admin/reportes': typeof AdminReportesRoute
+  '/admin/roles': typeof AdminRolesRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/perfil/$username': typeof PerfilUsernameRoute
   '/recursos/$id': typeof RecursosIdRouteWithChildren
@@ -143,6 +150,7 @@ export interface FileRoutesByTo {
   '/admin/carreras': typeof AdminCarrerasRoute
   '/admin/recursos': typeof AdminRecursosRoute
   '/admin/reportes': typeof AdminReportesRoute
+  '/admin/roles': typeof AdminRolesRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/perfil/$username': typeof PerfilUsernameRoute
   '/recursos/$id': typeof RecursosIdRouteWithChildren
@@ -163,6 +171,7 @@ export interface FileRoutesById {
   '/admin/carreras': typeof AdminCarrerasRoute
   '/admin/recursos': typeof AdminRecursosRoute
   '/admin/reportes': typeof AdminReportesRoute
+  '/admin/roles': typeof AdminRolesRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/perfil/$username': typeof PerfilUsernameRoute
   '/recursos/$id': typeof RecursosIdRouteWithChildren
@@ -184,6 +193,7 @@ export interface FileRouteTypes {
     | '/admin/carreras'
     | '/admin/recursos'
     | '/admin/reportes'
+    | '/admin/roles'
     | '/admin/usuarios'
     | '/perfil/$username'
     | '/recursos/$id'
@@ -202,6 +212,7 @@ export interface FileRouteTypes {
     | '/admin/carreras'
     | '/admin/recursos'
     | '/admin/reportes'
+    | '/admin/roles'
     | '/admin/usuarios'
     | '/perfil/$username'
     | '/recursos/$id'
@@ -221,6 +232,7 @@ export interface FileRouteTypes {
     | '/admin/carreras'
     | '/admin/recursos'
     | '/admin/reportes'
+    | '/admin/roles'
     | '/admin/usuarios'
     | '/perfil/$username'
     | '/recursos/$id'
@@ -241,6 +253,7 @@ export interface RootRouteChildren {
   AdminCarrerasRoute: typeof AdminCarrerasRoute
   AdminRecursosRoute: typeof AdminRecursosRoute
   AdminReportesRoute: typeof AdminReportesRoute
+  AdminRolesRoute: typeof AdminRolesRoute
   AdminUsuariosRoute: typeof AdminUsuariosRoute
   PerfilUsernameRoute: typeof PerfilUsernameRoute
 }
@@ -338,6 +351,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUsuariosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/roles': {
+      id: '/admin/roles'
+      path: '/admin/roles'
+      fullPath: '/admin/roles'
+      preLoaderRoute: typeof AdminRolesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/reportes': {
       id: '/admin/reportes'
       path: '/admin/reportes'
@@ -409,6 +429,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminCarrerasRoute: AdminCarrerasRoute,
   AdminRecursosRoute: AdminRecursosRoute,
   AdminReportesRoute: AdminReportesRoute,
+  AdminRolesRoute: AdminRolesRoute,
   AdminUsuariosRoute: AdminUsuariosRoute,
   PerfilUsernameRoute: PerfilUsernameRoute,
 }
