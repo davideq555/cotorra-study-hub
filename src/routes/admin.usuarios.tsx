@@ -111,6 +111,32 @@ function AdminUsersPage() {
     invalidate();
   };
 
+  const openSubjects = async (u: User) => {
+    setSubjectsUser(u);
+    setSubjectQuery("");
+    setSubjectIds([]);
+    setLoadingSubjects(true);
+    try {
+      setSubjectIds(await usersApi.teacherSubjects(u.id));
+    } finally {
+      setLoadingSubjects(false);
+    }
+  };
+
+  const handleSaveSubjects = async () => {
+    if (!subjectsUser) return;
+    setSavingSubjects(true);
+    try {
+      await usersApi.setTeacherSubjects(subjectsUser.id, subjectIds);
+      toast.success("Materias actualizadas");
+      setSubjectsUser(null);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "No se pudo guardar");
+    } finally {
+      setSavingSubjects(false);
+    }
+  };
+
   const totalPages = data ? Math.max(1, Math.ceil(data.total / pageSize)) : 1;
 
   return (
