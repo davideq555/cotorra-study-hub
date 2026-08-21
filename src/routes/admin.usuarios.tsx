@@ -218,6 +218,15 @@ function AdminUsersPage() {
                       <ShieldCheck className="mr-1 h-4 w-4" />
                       {u.verified ? "Quitar" : "Verificar"}
                     </Button>
+                    {u.role === "docente" && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => openSubjects(u)}
+                      >
+                        <BookOpen className="mr-1 h-4 w-4" /> Materias
+                      </Button>
+                    )}
                     <Button
                       size="sm"
                       variant="destructive"
