@@ -162,6 +162,11 @@ export function Navbar() {
                       >
                         <GraduationCap className="mr-2 h-4 w-4" /> Administrar carreras
                       </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => navigate({ to: "/admin/roles" })}
+                      >
+                        <ShieldCheck className="mr-2 h-4 w-4" /> Administrar roles
+                      </DropdownMenuItem>
                     </>
                   )}
                   <DropdownMenuSeparator />
