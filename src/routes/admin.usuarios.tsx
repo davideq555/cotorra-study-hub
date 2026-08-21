@@ -313,6 +313,75 @@ function AdminUsersPage() {
         </div>
       </div>
 
+      <Dialog
+        open={!!subjectsUser}
+        onOpenChange={(o) => !o && setSubjectsUser(null)}
+      >
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Materias del docente</DialogTitle>
+            <DialogDescription>
+              {subjectsUser?.fullName} · @{subjectsUser?.username}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium">Asignación de materias</p>
+              <span className="text-xs text-muted-foreground">
+                {subjectIds.length} seleccionadas
+              </span>
+            </div>
+            <Input
+              value={subjectQuery}
+              onChange={(e) => setSubjectQuery(e.target.value)}
+              placeholder="Buscar materia…"
+            />
+            <div className="max-h-64 space-y-1 overflow-y-auto rounded-md border border-border p-2">
+              {loadingSubjects && (
+                <p className="py-4 text-center text-sm text-muted-foreground">
+                  Cargando…
+                </p>
+              )}
+              {!loadingSubjects && filteredMaterias.length === 0 && (
+                <p className="py-4 text-center text-sm text-muted-foreground">
+                  Sin materias.
+                </p>
+              )}
+              {!loadingSubjects &&
+                filteredMaterias.map((m) => (
+                  <label
+                    key={m.id}
+                    className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted"
+                  >
+                    <Checkbox
+                      checked={subjectIds.includes(m.id)}
+                      onCheckedChange={(v) =>
+                        setSubjectIds((prev) =>
+                          v ? [...prev, m.id] : prev.filter((x) => x !== m.id),
+                        )
+                      }
+                    />
+                    <span>{m.nombre}</span>
+                    <span className="ml-auto text-xs text-muted-foreground">
+                      {m.carrera}
+                    </span>
+                  </label>
+                ))}
+            </div>
+          </div>
+
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button variant="outline" onClick={() => setSubjectsUser(null)}>
+              Cancelar
+            </Button>
+            <Button onClick={handleSaveSubjects} disabled={savingSubjects}>
+              {savingSubjects ? "Guardando…" : "Guardar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
