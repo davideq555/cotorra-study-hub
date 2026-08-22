@@ -1,7 +1,17 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Bell, BellOff, Paperclip, Plus, Search, X } from "lucide-react";
+import {
+  Bell,
+  BellOff,
+  LogOut,
+  Monitor,
+  Paperclip,
+  Plus,
+  Search,
+  Smartphone,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -20,7 +30,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { users } from "@/lib/api/endpoints/users";
+import { users, type DeviceSession } from "@/lib/api/endpoints/users";
 import { USER_ROLES, USER_ROLE_LABEL, type User, type UserRole } from "@/lib/api/types";
 
 interface Props {
@@ -36,6 +46,7 @@ export function ProfileSettings({ user }: Props) {
         <TabsTrigger value="careers">Carreras</TabsTrigger>
         <TabsTrigger value="materias">Materias</TabsTrigger>
         <TabsTrigger value="role">Solicitar rol</TabsTrigger>
+        <TabsTrigger value="devices">Dispositivos</TabsTrigger>
       </TabsList>
 
       <TabsContent value="datos" className="mt-4">
@@ -53,9 +64,13 @@ export function ProfileSettings({ user }: Props) {
       <TabsContent value="role" className="mt-4">
         <RoleRequestForm currentRole={user.role} />
       </TabsContent>
+      <TabsContent value="devices" className="mt-4">
+        <DevicesPanel user={user} />
+      </TabsContent>
     </Tabs>
   );
 }
+
 
 
 function Section({
@@ -420,6 +435,118 @@ function MateriasForm({ user }: { user: User }) {
           Seguís {followedSet.size} materia{followedSet.size === 1 ? "" : "s"}.
         </p>
       )}
+    </Section>
+  );
+}
+
+function formatLastActive(iso: string) {
+  const diff = Date.now() - new Date(iso).getTime();
+  const min = Math.round(diff / 60000);
+  if (min < 2) return "Activa ahora";
+  if (min < 60) return `Hace ${min} min`;
+  const h = Math.round(min / 60);
+  if (h < 24) return `Hace ${h} h`;
+  const d = Math.round(h / 24);
+  return `Hace ${d} día${d === 1 ? "" : "s"}`;
+}
+
+function DevicesPanel({ user }: { user: User }) {
+  const qc = useQueryClient();
+  const key = ["sessions", user.username];
+
+  const { data: sessions, isLoading } = useQuery({
+    queryKey: key,
+    queryFn: () => users.sessions(user.username),
+  });
+
+  const revokeOne = useMutation({
+    mutationFn: (id: string) => users.revokeSession(user.username, id),
+    onSuccess: (data) => {
+      qc.setQueryData(key, data);
+      toast.success("Sesión cerrada en ese dispositivo");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const revokeAll = useMutation({
+    mutationFn: () => users.revokeOtherSessions(user.username),
+    onSuccess: (data) => {
+      qc.setQueryData(key, data);
+      toast.success("Cerraste sesión en todos los demás dispositivos");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const list: DeviceSession[] = sessions ?? [];
+  const others = list.filter((s) => !s.current);
+
+  return (
+    <Section
+      title="Mis dispositivos"
+      description="Estos son los navegadores y celulares donde tenés la sesión abierta."
+    >
+      {isLoading && (
+        <p className="text-sm text-muted-foreground">Cargando dispositivos…</p>
+      )}
+
+      <div className="divide-y divide-border rounded-xl border border-border">
+        {!isLoading && list.length === 0 && (
+          <p className="p-4 text-sm text-muted-foreground">
+            No hay sesiones activas.
+          </p>
+        )}
+        {list.map((s) => {
+          const Icon = s.kind === "mobile" ? Smartphone : Monitor;
+          return (
+            <div
+              key={s.id}
+              className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="flex min-w-0 gap-3">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted">
+                  <Icon className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
+                    <span className="truncate">{s.device}</span>
+                    {s.current && (
+                      <Badge variant="secondary">Este dispositivo</Badge>
+                    )}
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {s.os}
+                    {s.browser ? ` · ${s.browser}` : ""} · {s.location}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    IP {s.ip} · {formatLastActive(s.lastActive)}
+                  </p>
+                </div>
+              </div>
+              {!s.current && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={revokeOne.isPending || revokeAll.isPending}
+                  onClick={() => revokeOne.mutate(s.id)}
+                >
+                  <LogOut className="mr-1.5 h-4 w-4" />
+                  Cerrar sesión
+                </Button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      <Button
+        variant="destructive"
+        disabled={others.length === 0 || revokeAll.isPending}
+        onClick={() => revokeAll.mutate()}
+      >
+        {revokeAll.isPending
+          ? "Cerrando…"
+          : "Cerrar sesión en todos los demás dispositivos"}
+      </Button>
     </Section>
   );
 }

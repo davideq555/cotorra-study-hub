@@ -3,6 +3,70 @@ import { mockMaterias, mockStats, mockUsers } from "../mocks";
 import type { Materia } from "../mocks";
 import type { Paginated, User, UserRole, UserStats } from "../types";
 
+export interface DeviceSession {
+  id: string;
+  device: string;
+  kind: "browser" | "mobile";
+  browser?: string;
+  os: string;
+  location: string;
+  ip: string;
+  lastActive: string;
+  current: boolean;
+}
+
+const sessionsMock: Record<string, DeviceSession[]> = {};
+
+function seedSessions(username: string): DeviceSession[] {
+  const now = Date.now();
+  return [
+    {
+      id: `s-${username}-1`,
+      device: "Chrome en Windows",
+      kind: "browser",
+      browser: "Chrome 128",
+      os: "Windows 11",
+      location: "Salta, Argentina",
+      ip: "190.104.22.51",
+      lastActive: new Date(now).toISOString(),
+      current: true,
+    },
+    {
+      id: `s-${username}-2`,
+      device: "Cotorra App",
+      kind: "mobile",
+      browser: "App 1.4.0",
+      os: "Android 14",
+      location: "Salta, Argentina",
+      ip: "181.88.10.7",
+      lastActive: new Date(now - 1000 * 60 * 60 * 5).toISOString(),
+      current: false,
+    },
+    {
+      id: `s-${username}-3`,
+      device: "Safari en iPhone",
+      kind: "mobile",
+      browser: "Safari 17",
+      os: "iOS 17.5",
+      location: "Buenos Aires, Argentina",
+      ip: "200.61.90.14",
+      lastActive: new Date(now - 1000 * 60 * 60 * 24 * 3).toISOString(),
+      current: false,
+    },
+    {
+      id: `s-${username}-4`,
+      device: "Firefox en Ubuntu",
+      kind: "browser",
+      browser: "Firefox 129",
+      os: "Ubuntu 24.04",
+      location: "Córdoba, Argentina",
+      ip: "168.227.4.88",
+      lastActive: new Date(now - 1000 * 60 * 60 * 24 * 12).toISOString(),
+      current: false,
+    },
+  ];
+}
+
 export interface UserListFilters {
   q?: string;
   role?: UserRole;
@@ -200,5 +264,40 @@ export const users = {
       return;
     }
     await apiFetch<void>(`/admin/users/${id}`, { method: "DELETE" });
+  },
+
+  async sessions(username: string): Promise<DeviceSession[]> {
+    if (USE_MOCKS) {
+      await delay(200);
+      if (!sessionsMock[username]) sessionsMock[username] = seedSessions(username);
+      return [...sessionsMock[username]];
+    }
+    return apiFetch<DeviceSession[]>(`/users/${username}/sessions`);
+  },
+
+  async revokeSession(username: string, sessionId: string): Promise<DeviceSession[]> {
+    if (USE_MOCKS) {
+      await delay(250);
+      sessionsMock[username] = (sessionsMock[username] ?? []).filter(
+        (s) => s.id !== sessionId,
+      );
+      return [...sessionsMock[username]];
+    }
+    await apiFetch<void>(`/users/${username}/sessions/${sessionId}`, {
+      method: "DELETE",
+    });
+    return users.sessions(username);
+  },
+
+  async revokeOtherSessions(username: string): Promise<DeviceSession[]> {
+    if (USE_MOCKS) {
+      await delay(300);
+      sessionsMock[username] = (sessionsMock[username] ?? []).filter(
+        (s) => s.current,
+      );
+      return [...sessionsMock[username]];
+    }
+    await apiFetch<void>(`/users/${username}/sessions`, { method: "DELETE" });
+    return users.sessions(username);
   },
 };
