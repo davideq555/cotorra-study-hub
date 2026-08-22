@@ -30,8 +30,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { users, type DeviceSession } from "@/lib/api/endpoints/users";
 import { USER_ROLES, USER_ROLE_LABEL, type User, type UserRole } from "@/lib/api/types";
+
 
 interface Props {
   user: User;
@@ -453,6 +464,7 @@ function formatLastActive(iso: string) {
 function DevicesPanel({ user }: { user: User }) {
   const qc = useQueryClient();
   const key = ["sessions", user.username];
+  const [confirmAllOpen, setConfirmAllOpen] = useState(false);
 
   const { data: sessions, isLoading } = useQuery({
     queryKey: key,
@@ -472,6 +484,7 @@ function DevicesPanel({ user }: { user: User }) {
     mutationFn: () => users.revokeOtherSessions(user.username),
     onSuccess: (data) => {
       qc.setQueryData(key, data);
+      setConfirmAllOpen(false);
       toast.success("Cerraste sesión en todos los demás dispositivos");
     },
     onError: (e: Error) => toast.error(e.message),
@@ -485,6 +498,7 @@ function DevicesPanel({ user }: { user: User }) {
       title="Mis dispositivos"
       description="Estos son los navegadores y celulares donde tenés la sesión abierta."
     >
+
       {isLoading && (
         <p className="text-sm text-muted-foreground">Cargando dispositivos…</p>
       )}
@@ -541,12 +555,35 @@ function DevicesPanel({ user }: { user: User }) {
       <Button
         variant="destructive"
         disabled={others.length === 0 || revokeAll.isPending}
-        onClick={() => revokeAll.mutate()}
+        onClick={() => setConfirmAllOpen(true)}
       >
         {revokeAll.isPending
           ? "Cerrando…"
           : "Cerrar sesión en todos los demás dispositivos"}
       </Button>
+
+      <AlertDialog open={confirmAllOpen} onOpenChange={setConfirmAllOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Cerrar sesión en todos los demás dispositivos?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Se cerrarán todas las sesiones activas excepto la de este dispositivo. Vas a tener que volver a ingresar en cada uno.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setConfirmAllOpen(false)}>
+              Cancelar
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => revokeAll.mutate()}
+              disabled={revokeAll.isPending}
+            >
+              {revokeAll.isPending ? "Cerrando…" : "Cerrar sesión en todos"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Section>
+
   );
 }

@@ -4,7 +4,6 @@ import {
   Upload,
   LogOut,
   User as UserIcon,
-  
   Flag,
   LayoutDashboard,
   FileStack,
@@ -23,11 +22,22 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ThemeToggle } from "./ThemeToggle";
 import { NotificationsBell } from "./NotificationsBell";
 import { useAuth } from "@/lib/auth/AuthContext";
 import logotipo from "@/assets/logotipo.png.asset.json";
+
 
 function CotorraLogo() {
   return (
@@ -45,6 +55,14 @@ export function Navbar() {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [q, setQ] = useState("");
+  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
+
+  const handleLogout = () => {
+    logout();
+    setLogoutDialogOpen(false);
+    navigate({ to: "/" });
+  };
+
 
   const onSearch = (e: FormEvent) => {
     e.preventDefault();
@@ -172,17 +190,34 @@ export function Navbar() {
                   )}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
-                    onClick={() => {
-                      logout();
-                      navigate({ to: "/" });
-                    }}
+                    onClick={() => setLogoutDialogOpen(true)}
                   >
                     <LogOut className="mr-2 h-4 w-4" /> Cerrar sesión
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
+
+              <AlertDialog open={logoutDialogOpen} onOpenChange={setLogoutDialogOpen}>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>¿Cerrar sesión?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      ¿Estás seguro de que querés cerrar tu sesión en Cotorra?
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel onClick={() => setLogoutDialogOpen(false)}>
+                      Cancelar
+                    </AlertDialogCancel>
+                    <AlertDialogAction onClick={handleLogout}>
+                      Cerrar sesión
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </>
           ) : (
+
             !hideOnAuth && (
               <>
                 <Button asChild variant="ghost" size="sm">
