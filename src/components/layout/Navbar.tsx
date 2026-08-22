@@ -4,7 +4,6 @@ import {
   Upload,
   LogOut,
   User as UserIcon,
-  
   Flag,
   LayoutDashboard,
   FileStack,
@@ -23,11 +22,22 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ThemeToggle } from "./ThemeToggle";
 import { NotificationsBell } from "./NotificationsBell";
 import { useAuth } from "@/lib/auth/AuthContext";
 import logotipo from "@/assets/logotipo.png.asset.json";
+
 
 function CotorraLogo() {
   return (
