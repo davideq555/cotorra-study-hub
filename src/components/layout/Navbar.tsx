@@ -190,17 +190,34 @@ export function Navbar() {
                   )}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
-                    onClick={() => {
-                      logout();
-                      navigate({ to: "/" });
-                    }}
+                    onClick={() => setLogoutDialogOpen(true)}
                   >
                     <LogOut className="mr-2 h-4 w-4" /> Cerrar sesión
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
+
+              <AlertDialog open={logoutDialogOpen} onOpenChange={setLogoutDialogOpen}>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>¿Cerrar sesión?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      ¿Estás seguro de que querés cerrar tu sesión en Cotorra?
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel onClick={() => setLogoutDialogOpen(false)}>
+                      Cancelar
+                    </AlertDialogCancel>
+                    <AlertDialogAction onClick={handleLogout}>
+                      Cerrar sesión
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </>
           ) : (
+
             !hideOnAuth && (
               <>
                 <Button asChild variant="ghost" size="sm">
