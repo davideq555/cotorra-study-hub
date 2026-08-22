@@ -36,6 +36,7 @@ export function ProfileSettings({ user }: Props) {
         <TabsTrigger value="careers">Carreras</TabsTrigger>
         <TabsTrigger value="materias">Materias</TabsTrigger>
         <TabsTrigger value="role">Solicitar rol</TabsTrigger>
+        <TabsTrigger value="devices">Dispositivos</TabsTrigger>
       </TabsList>
 
       <TabsContent value="datos" className="mt-4">
@@ -53,9 +54,13 @@ export function ProfileSettings({ user }: Props) {
       <TabsContent value="role" className="mt-4">
         <RoleRequestForm currentRole={user.role} />
       </TabsContent>
+      <TabsContent value="devices" className="mt-4">
+        <DevicesPanel user={user} />
+      </TabsContent>
     </Tabs>
   );
 }
+
 
 
 function Section({
