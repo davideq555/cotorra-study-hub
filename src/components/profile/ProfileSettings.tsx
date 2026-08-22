@@ -555,12 +555,35 @@ function DevicesPanel({ user }: { user: User }) {
       <Button
         variant="destructive"
         disabled={others.length === 0 || revokeAll.isPending}
-        onClick={() => revokeAll.mutate()}
+        onClick={() => setConfirmAllOpen(true)}
       >
         {revokeAll.isPending
           ? "Cerrando…"
           : "Cerrar sesión en todos los demás dispositivos"}
       </Button>
+
+      <AlertDialog open={confirmAllOpen} onOpenChange={setConfirmAllOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Cerrar sesión en todos los demás dispositivos?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Se cerrarán todas las sesiones activas excepto la de este dispositivo. Vas a tener que volver a ingresar en cada uno.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setConfirmAllOpen(false)}>
+              Cancelar
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => revokeAll.mutate()}
+              disabled={revokeAll.isPending}
+            >
+              {revokeAll.isPending ? "Cerrando…" : "Cerrar sesión en todos"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Section>
+
   );
 }
