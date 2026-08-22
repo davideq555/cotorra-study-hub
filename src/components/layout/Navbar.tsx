@@ -55,6 +55,14 @@ export function Navbar() {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [q, setQ] = useState("");
+  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
+
+  const handleLogout = () => {
+    logout();
+    setLogoutDialogOpen(false);
+    navigate({ to: "/" });
+  };
+
 
   const onSearch = (e: FormEvent) => {
     e.preventDefault();
