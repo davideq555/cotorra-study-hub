@@ -30,8 +30,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { users, type DeviceSession } from "@/lib/api/endpoints/users";
 import { USER_ROLES, USER_ROLE_LABEL, type User, type UserRole } from "@/lib/api/types";
+
 
 interface Props {
   user: User;
