@@ -464,6 +464,7 @@ function formatLastActive(iso: string) {
 function DevicesPanel({ user }: { user: User }) {
   const qc = useQueryClient();
   const key = ["sessions", user.username];
+  const [confirmAllOpen, setConfirmAllOpen] = useState(false);
 
   const { data: sessions, isLoading } = useQuery({
     queryKey: key,
@@ -483,6 +484,7 @@ function DevicesPanel({ user }: { user: User }) {
     mutationFn: () => users.revokeOtherSessions(user.username),
     onSuccess: (data) => {
       qc.setQueryData(key, data);
+      setConfirmAllOpen(false);
       toast.success("Cerraste sesión en todos los demás dispositivos");
     },
     onError: (e: Error) => toast.error(e.message),
@@ -496,6 +498,7 @@ function DevicesPanel({ user }: { user: User }) {
       title="Mis dispositivos"
       description="Estos son los navegadores y celulares donde tenés la sesión abierta."
     >
+
       {isLoading && (
         <p className="text-sm text-muted-foreground">Cargando dispositivos…</p>
       )}
